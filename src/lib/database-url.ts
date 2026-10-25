@@ -11,7 +11,7 @@ export function resolveDatabaseUrl(url = process.env.DATABASE_URL): string {
 
   if (url.startsWith("file:./") || url.startsWith("file:../")) {
     const relativePath = url.slice("file:".length);
-    return `file://${path.resolve(process.cwd(), relativePath)}`;
+    return `file://${path.resolve(/* turbopackIgnore: true */ process.cwd(), relativePath)}`;
   }
 
   return url;
