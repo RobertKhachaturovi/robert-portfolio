@@ -11,3 +11,41 @@ generator client {
 datasource db {
   provider = "sqlite"
 }
+
+enum TechCategory {
+  LANGUAGE
+  FRAMEWORK
+  LIBRARY
+  STYLING
+  DATABASE
+  BACKEND
+  TOOL
+  OTHER
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+model TechStack {
+  id          String       @id @default(cuid())
+  name        String
+  slug        String       @unique
+  category    TechCategory
+  level       SkillLevel?
+  description String?
+  iconUrl     String?
+  skills      Json?
+  websiteUrl  String?
+  sortOrder   Int          @default(0)
+  isFeatured  Boolean      @default(false)
+  isVisible   Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([category, sortOrder])
+  @@index([isVisible, sortOrder])
+}
