@@ -49,3 +49,30 @@ model TechStack {
   @@index([category, sortOrder])
   @@index([isVisible, sortOrder])
 }
+
+enum ProjectStatus {
+  IN_PROGRESS
+  COMPLETED
+  PLANNED
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  title       String
+  slug        String        @unique
+  description String
+  imageUrl    String?
+  liveUrl     String?
+  githubUrl   String?
+  techStack   Json?
+  category    String?
+  status      ProjectStatus @default(COMPLETED)
+  isFeatured  Boolean       @default(false)
+  isVisible   Boolean       @default(true)
+  sortOrder   Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([isVisible, sortOrder])
+  @@index([status])
+}
