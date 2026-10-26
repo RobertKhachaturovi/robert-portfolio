@@ -6,14 +6,16 @@ import {
   createContactSchema,
   listContactQuerySchema,
 } from "@/src/lib/contact/schemas";
+import { getAccessContext, requireAdminMutation } from "@/src/lib/auth/guards";
 import { createContact, listContacts } from "@/src/lib/contact/server";
 
 export async function GET(request: NextRequest) {
   try {
+    const { isAdmin } = await getAccessContext();
     const query = listContactQuerySchema.parse(
       Object.fromEntries(request.nextUrl.searchParams.entries()),
     );
-    const data = await listContacts(query);
+    const data = await listContacts(query, { isAdmin });
 
     if (data.length === 0) {
       return jsonSuccess("There is no data in this table", data);
@@ -27,6 +29,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    await requireAdminMutation(request);
+
     let body: unknown;
 
     try {

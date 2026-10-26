@@ -3,6 +3,7 @@ import { jsonMessage, jsonSuccess } from "@/src/lib/api-response";
 import { handleRouteError } from "@/src/lib/handle-route-error";
 import { HttpError } from "@/src/lib/http-error";
 import { updateProjectSchema } from "@/src/lib/project/schemas";
+import { getAccessContext, requireAdminMutation } from "@/src/lib/auth/guards";
 import {
   deleteProject,
   getProjectById,
@@ -16,7 +17,8 @@ type RouteContext = {
 export async function GET(_request: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
-    const data = await getProjectById(id);
+    const { isAdmin } = await getAccessContext();
+    const data = await getProjectById(id, { isAdmin });
 
     return jsonSuccess("Project fetched successfully", data);
   } catch (error) {
@@ -26,6 +28,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
+    await requireAdminMutation(request);
     const { id } = await context.params;
 
     let body: unknown;
@@ -45,8 +48,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   }
 }
 
-export async function DELETE(_request: NextRequest, context: RouteContext) {
+export async function DELETE(request: NextRequest, context: RouteContext) {
   try {
+    await requireAdminMutation(request);
     const { id } = await context.params;
     await deleteProject(id);
 

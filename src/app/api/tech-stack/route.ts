@@ -6,6 +6,7 @@ import {
   createTechStackSchema,
   listTechStackQuerySchema,
 } from "@/src/lib/tech-stack/schemas";
+import { getAccessContext, requireAdminMutation } from "@/src/lib/auth/guards";
 import {
   createTechStack,
   listTechStacks,
@@ -13,10 +14,11 @@ import {
 
 export async function GET(request: NextRequest) {
   try {
+    const { isAdmin } = await getAccessContext();
     const query = listTechStackQuerySchema.parse(
       Object.fromEntries(request.nextUrl.searchParams.entries()),
     );
-    const data = await listTechStacks(query);
+    const data = await listTechStacks(query, { isAdmin });
 
     if (data.length === 0) {
       return jsonSuccess("There is no data in this table", data);
@@ -30,6 +32,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    await requireAdminMutation(request);
+
     let body: unknown;
 
     try {

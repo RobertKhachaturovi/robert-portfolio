@@ -6,6 +6,7 @@ import {
   createAboutMeSchema,
   listAboutMeQuerySchema,
 } from "@/src/lib/about-me/schemas";
+import { requireAdminMutation } from "@/src/lib/auth/guards";
 import {
   createAboutMe,
   listAboutMeEntries,
@@ -30,6 +31,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    await requireAdminMutation(request);
+
     let body: unknown;
 
     try {

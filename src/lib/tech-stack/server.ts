@@ -44,7 +44,10 @@ async function resolveUniqueSlug(
   }
 }
 
-function buildListWhere(query: ListTechStackQuery): Prisma.TechStackWhereInput {
+function buildListWhere(
+  query: ListTechStackQuery,
+  isAdmin: boolean,
+): Prisma.TechStackWhereInput {
   const where: Prisma.TechStackWhereInput = {};
 
   if (query.category !== undefined) {
@@ -55,24 +58,38 @@ function buildListWhere(query: ListTechStackQuery): Prisma.TechStackWhereInput {
     where.isFeatured = query.isFeatured;
   }
 
-  if (query.isVisible !== undefined) {
-    where.isVisible = query.isVisible;
+  if (isAdmin) {
+    if (query.isVisible !== undefined) {
+      where.isVisible = query.isVisible;
+    }
+  } else {
+    where.isVisible = true;
   }
 
   return where;
 }
 
-export async function listTechStacks(query: ListTechStackQuery) {
+export async function listTechStacks(
+  query: ListTechStackQuery,
+  options: { isAdmin: boolean },
+) {
   return prisma.techStack.findMany({
-    where: buildListWhere(query),
+    where: buildListWhere(query, options.isAdmin),
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
   });
 }
 
-export async function getTechStackById(id: string) {
+export async function getTechStackById(
+  id: string,
+  options: { isAdmin: boolean },
+) {
   const item = await prisma.techStack.findUnique({ where: { id } });
 
   if (!item) {
+    throw new HttpError(404, `Tech stack item with id ${id} does not exist`);
+  }
+
+  if (!options.isAdmin && !item.isVisible) {
     throw new HttpError(404, `Tech stack item with id ${id} does not exist`);
   }
 
@@ -106,7 +123,7 @@ export async function createTechStack(input: CreateTechStackInput) {
 }
 
 export async function updateTechStack(id: string, input: UpdateTechStackInput) {
-  await getTechStackById(id);
+  await getTechStackById(id, { isAdmin: true });
 
   let slug = input.slug;
 
@@ -137,6 +154,6 @@ export async function updateTechStack(id: string, input: UpdateTechStackInput) {
 }
 
 export async function deleteTechStack(id: string) {
-  await getTechStackById(id);
+  await getTechStackById(id, { isAdmin: true });
   await prisma.techStack.delete({ where: { id } });
 }

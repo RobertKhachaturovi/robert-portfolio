@@ -6,14 +6,16 @@ import {
   createProjectSchema,
   listProjectQuerySchema,
 } from "@/src/lib/project/schemas";
+import { getAccessContext, requireAdminMutation } from "@/src/lib/auth/guards";
 import { createProject, listProjects } from "@/src/lib/project/server";
 
 export async function GET(request: NextRequest) {
   try {
+    const { isAdmin } = await getAccessContext();
     const query = listProjectQuerySchema.parse(
       Object.fromEntries(request.nextUrl.searchParams.entries()),
     );
-    const data = await listProjects(query);
+    const data = await listProjects(query, { isAdmin });
 
     if (data.length === 0) {
       return jsonSuccess("There is no data in this table", data);
@@ -27,6 +29,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    await requireAdminMutation(request);
+
     let body: unknown;
 
     try {

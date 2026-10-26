@@ -7,27 +7,41 @@ import type {
   UpdateContactInput,
 } from "@/src/lib/contact/schemas";
 
-function buildListWhere(query: ListContactQuery): Prisma.ContactWhereInput {
+function buildListWhere(
+  query: ListContactQuery,
+  isAdmin: boolean,
+): Prisma.ContactWhereInput {
   const where: Prisma.ContactWhereInput = {};
 
-  if (query.isVisible !== undefined) {
-    where.isVisible = query.isVisible;
+  if (isAdmin) {
+    if (query.isVisible !== undefined) {
+      where.isVisible = query.isVisible;
+    }
+  } else {
+    where.isVisible = true;
   }
 
   return where;
 }
 
-export async function listContacts(query: ListContactQuery) {
+export async function listContacts(
+  query: ListContactQuery,
+  options: { isAdmin: boolean },
+) {
   return prisma.contact.findMany({
-    where: buildListWhere(query),
+    where: buildListWhere(query, options.isAdmin),
     orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
   });
 }
 
-export async function getContactById(id: string) {
+export async function getContactById(id: string, options: { isAdmin: boolean }) {
   const item = await prisma.contact.findUnique({ where: { id } });
 
   if (!item) {
+    throw new HttpError(404, `Contact with id ${id} does not exist`);
+  }
+
+  if (!options.isAdmin && !item.isVisible) {
     throw new HttpError(404, `Contact with id ${id} does not exist`);
   }
 
@@ -50,7 +64,7 @@ export async function createContact(input: CreateContactInput) {
 }
 
 export async function updateContact(id: string, input: UpdateContactInput) {
-  await getContactById(id);
+  await getContactById(id, { isAdmin: true });
 
   return prisma.contact.update({
     where: { id },
@@ -72,6 +86,6 @@ export async function updateContact(id: string, input: UpdateContactInput) {
 }
 
 export async function deleteContact(id: string) {
-  await getContactById(id);
+  await getContactById(id, { isAdmin: true });
   await prisma.contact.delete({ where: { id } });
 }

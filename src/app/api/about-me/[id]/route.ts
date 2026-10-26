@@ -3,6 +3,7 @@ import { jsonMessage, jsonSuccess } from "@/src/lib/api-response";
 import { handleRouteError } from "@/src/lib/handle-route-error";
 import { HttpError } from "@/src/lib/http-error";
 import { updateAboutMeSchema } from "@/src/lib/about-me/schemas";
+import { requireAdminMutation } from "@/src/lib/auth/guards";
 import {
   deleteAboutMe,
   getAboutMeById,
@@ -26,6 +27,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
+    await requireAdminMutation(request);
     const { id } = await context.params;
 
     let body: unknown;
@@ -45,8 +47,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   }
 }
 
-export async function DELETE(_request: NextRequest, context: RouteContext) {
+export async function DELETE(request: NextRequest, context: RouteContext) {
   try {
+    await requireAdminMutation(request);
     const { id } = await context.params;
     await deleteAboutMe(id);
 

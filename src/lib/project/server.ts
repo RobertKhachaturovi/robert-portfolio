@@ -44,7 +44,10 @@ async function resolveUniqueSlug(
   }
 }
 
-function buildListWhere(query: ListProjectQuery): Prisma.ProjectWhereInput {
+function buildListWhere(
+  query: ListProjectQuery,
+  isAdmin: boolean,
+): Prisma.ProjectWhereInput {
   const where: Prisma.ProjectWhereInput = {};
 
   if (query.status !== undefined) {
@@ -59,24 +62,35 @@ function buildListWhere(query: ListProjectQuery): Prisma.ProjectWhereInput {
     where.isFeatured = query.isFeatured;
   }
 
-  if (query.isVisible !== undefined) {
-    where.isVisible = query.isVisible;
+  if (isAdmin) {
+    if (query.isVisible !== undefined) {
+      where.isVisible = query.isVisible;
+    }
+  } else {
+    where.isVisible = true;
   }
 
   return where;
 }
 
-export async function listProjects(query: ListProjectQuery) {
+export async function listProjects(
+  query: ListProjectQuery,
+  options: { isAdmin: boolean },
+) {
   return prisma.project.findMany({
-    where: buildListWhere(query),
+    where: buildListWhere(query, options.isAdmin),
     orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
   });
 }
 
-export async function getProjectById(id: string) {
+export async function getProjectById(id: string, options: { isAdmin: boolean }) {
   const item = await prisma.project.findUnique({ where: { id } });
 
   if (!item) {
+    throw new HttpError(404, `Project with id ${id} does not exist`);
+  }
+
+  if (!options.isAdmin && !item.isVisible) {
     throw new HttpError(404, `Project with id ${id} does not exist`);
   }
 
@@ -111,7 +125,7 @@ export async function createProject(input: CreateProjectInput) {
 }
 
 export async function updateProject(id: string, input: UpdateProjectInput) {
-  await getProjectById(id);
+  await getProjectById(id, { isAdmin: true });
 
   let slug = input.slug;
 
@@ -143,6 +157,6 @@ export async function updateProject(id: string, input: UpdateProjectInput) {
 }
 
 export async function deleteProject(id: string) {
-  await getProjectById(id);
+  await getProjectById(id, { isAdmin: true });
   await prisma.project.delete({ where: { id } });
 }
