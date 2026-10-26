@@ -84,3 +84,19 @@ model AboutMe {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model Contact {
+  id          String   @id @default(cuid())
+  email       String?
+  phone       String?
+  location    String?
+  githubUrl   String?
+  linkedinUrl String?
+  websiteUrl  String?
+  contactText String?
+  isVisible   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isVisible])
+}
