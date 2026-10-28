@@ -1,6 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/src/lib/prisma";
 import { HttpError } from "@/src/lib/http-error";
+import { resolvePublicIsVisibleFilter } from "@/src/lib/auth/visibility-policy";
 import type {
   CreateProjectInput,
   ListProjectQuery,
@@ -62,12 +63,9 @@ function buildListWhere(
     where.isFeatured = query.isFeatured;
   }
 
-  if (isAdmin) {
-    if (query.isVisible !== undefined) {
-      where.isVisible = query.isVisible;
-    }
-  } else {
-    where.isVisible = true;
+  const isVisible = resolvePublicIsVisibleFilter(isAdmin, query.isVisible);
+  if (isVisible !== undefined) {
+    where.isVisible = isVisible;
   }
 
   return where;

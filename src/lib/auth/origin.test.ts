@@ -37,6 +37,24 @@ describe("assertMutationOrigin", () => {
     );
   });
 
+  it("rejects spoofed localhost origin when host differs", () => {
+    assert.throws(
+      () =>
+        assertMutationOrigin(
+          request({
+            method: "POST",
+            host: "evil.example",
+            origin: "http://localhost:3000",
+          }),
+        ),
+      (error: unknown) => {
+        assert.ok(error instanceof HttpError);
+        assert.equal(error.status, 403);
+        return true;
+      },
+    );
+  });
+
   it("rejects mismatched origin in production", () => {
     const env = process.env as Record<string, string | undefined>;
     const previous = env.NODE_ENV;

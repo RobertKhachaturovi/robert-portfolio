@@ -75,7 +75,9 @@ export const authConfig = {
       if (user) {
         token.sub = user.id;
         token.email = user.email;
-        token.role = user.role ?? UserRole.ADMIN;
+        if (user.role === UserRole.ADMIN) {
+          token.role = UserRole.ADMIN;
+        }
       }
 
       return token;
@@ -84,7 +86,9 @@ export const authConfig = {
       if (session.user) {
         session.user.id = token.sub ?? "";
         session.user.email = token.email ?? "";
-        session.user.role = (token.role as UserRole) ?? UserRole.ADMIN;
+        if (token.role === UserRole.ADMIN) {
+          session.user.role = UserRole.ADMIN;
+        }
       }
 
       return session;
