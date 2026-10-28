@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Session } from "next-auth";
 import { HttpError } from "@/src/lib/http-error";
-import { assertAdminSession } from "@/src/lib/auth/session-policy";
+import { assertAdminSession, isAdminSession } from "@/src/lib/auth/session-policy";
 
 function session(role: Session["user"]["role"]): Session {
   return {
@@ -41,5 +41,17 @@ describe("assertAdminSession", () => {
   it("allows admin session", () => {
     const active = assertAdminSession(session("ADMIN"));
     assert.equal(active.user.email, "user@example.com");
+  });
+
+  it("isAdminSession requires explicit ADMIN role", () => {
+    assert.equal(isAdminSession(null), false);
+    assert.equal(isAdminSession(session("ADMIN")), true);
+    assert.equal(
+      isAdminSession({
+        user: { id: "1", email: "a@b.com" },
+        expires: new Date().toISOString(),
+      } as Session),
+      false,
+    );
   });
 });

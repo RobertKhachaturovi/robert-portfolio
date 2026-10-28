@@ -19,22 +19,24 @@ async function main() {
     process.exit(1);
   }
 
+  const existing = await prisma.user.findUnique({ where: { email } });
+
+  if (existing) {
+    console.log(`Admin user already exists for ${email}; password unchanged.`);
+    return;
+  }
+
   const passwordHash = await hashPassword(password);
 
-  await prisma.user.upsert({
-    where: { email },
-    create: {
+  await prisma.user.create({
+    data: {
       email,
-      passwordHash,
-      role: UserRole.ADMIN,
-    },
-    update: {
       passwordHash,
       role: UserRole.ADMIN,
     },
   });
 
-  console.log(`Admin user ready for ${email}`);
+  console.log(`Admin user created for ${email}`);
 }
 
 main()

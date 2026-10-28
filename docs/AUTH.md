@@ -11,7 +11,7 @@ Copy `.env.example` to `.env` and set:
 | `DATABASE_URL` | Prisma SQLite (or production DB) connection string |
 | `AUTH_SECRET` | Session signing secret (`openssl rand -base64 32`) |
 | `AUTH_URL` | Canonical app URL (required in production) |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Used only by `npm run db:seed` to create or update the admin user |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Used only by `npm run db:seed` to create the admin if missing (password is never updated for an existing user) |
 
 Never commit `.env` or real passwords.
 
@@ -22,7 +22,11 @@ npm run db:migrate
 npm run db:seed
 ```
 
-The seed hashes the password with **bcrypt** (12 rounds) and upserts a single `User` with role `ADMIN`.
+The seed hashes the password with **bcrypt** (12 rounds) and creates a single `User` with role `ADMIN` when no user exists for `ADMIN_EMAIL`. Re-running the seed does **not** change an existing admin password.
+
+## Admin UI
+
+Open [`/admin`](http://localhost:3000/admin) in the browser. Guests see a sign-in modal only; authenticated admins see **Hello Admin** and can log out. Session cookies are HTTP-only (no `localStorage`).
 
 ## API endpoints
 
@@ -82,3 +86,8 @@ npm test
 ```
 
 Covers rate limiting, origin checks, password hashing, and authorization guard behavior.
+
+```bash
+npm run verify:admin-db
+BASE_URL=http://localhost:3000 ADMIN_EMAIL=... ADMIN_PASSWORD=... npm run verify:admin-http
+```

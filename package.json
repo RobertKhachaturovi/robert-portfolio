@@ -11,7 +11,9 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "db:seed": "prisma db seed",
+    "db:seed": "tsx prisma/seed.ts",
+    "verify:admin-db": "tsx scripts/verify-admin-db.ts",
+    "verify:admin-http": "bash scripts/verify-admin-http.sh",
     "test": "tsx --test src/lib/auth/**/*.test.ts"
   },
   "prisma": {

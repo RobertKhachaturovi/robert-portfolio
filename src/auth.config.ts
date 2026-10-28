@@ -12,6 +12,7 @@ import { prisma } from "@/src/lib/prisma";
 const sessionMaxAge = 8 * 60 * 60;
 
 export const authConfig = {
+  secret: process.env.AUTH_SECRET,
   trustHost: true,
   pages: {
     signIn: "/api/auth/login",
@@ -56,6 +57,11 @@ export const authConfig = {
         );
 
         if (!valid) {
+          recordLoginFailure(email);
+          return null;
+        }
+
+        if (user.role !== UserRole.ADMIN) {
           recordLoginFailure(email);
           return null;
         }
