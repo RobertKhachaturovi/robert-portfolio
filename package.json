@@ -12,6 +12,8 @@
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
+    "db:seed:portfolio": "tsx prisma/seed-portfolio.ts",
+    "count:portfolio": "tsx scripts/count-portfolio-data.ts",
     "verify:admin-db": "tsx scripts/verify-admin-db.ts",
     "verify:admin-http": "bash scripts/verify-admin-http.sh",
     "test": "tsx --test src/lib/auth/**/*.test.ts"
