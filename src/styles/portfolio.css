@@ -1,0 +1,246 @@
+.portfolio-root {
+  --portfolio-ink: #fff;
+  --portfolio-bg: #1b1464;
+  --portfolio-accent: #4fd1a5;
+  box-sizing: border-box;
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  background: var(--portfolio-bg);
+  color: var(--portfolio-ink);
+  font-family: var(--font-portfolio-nunito), "Nunito", "Trebuchet MS", system-ui,
+    sans-serif;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.portfolio-root *,
+.portfolio-root *::before,
+.portfolio-root *::after {
+  box-sizing: border-box;
+}
+
+@media (prefers-color-scheme: dark) {
+  .portfolio-root:not([data-theme="light"]) {
+    --portfolio-ink: #fff;
+    --portfolio-bg: #1b1464;
+  }
+}
+
+.portfolio-root[data-theme="dark"] {
+  --portfolio-ink: #fff;
+  --portfolio-bg: #1b1464;
+}
+
+.portfolio-root canvas.portfolio-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+.portfolio-root #spacer {
+  width: 1px;
+  pointer-events: none;
+}
+
+.portfolio-root .p {
+  position: fixed;
+  left: max(6vw, 24px);
+  top: calc(env(safe-area-inset-top, 0px) + 9vh);
+  width: min(540px, 88vw);
+  opacity: 0;
+  will-change: transform, opacity;
+  z-index: 2;
+  max-height: min(70vh, 640px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.portfolio-root .p--scrollable {
+  max-height: min(72vh, 680px);
+}
+
+.portfolio-root h1,
+.portfolio-root h2 {
+  margin: 0 0 0.5em;
+  font-weight: 900;
+  line-height: 1.02;
+  text-shadow: 0 3px 0 rgba(20, 10, 60, 0.35);
+}
+
+.portfolio-root h1 {
+  font-size: clamp(2.3rem, 6vw, 4.6rem);
+}
+
+.portfolio-root h2 {
+  font-size: clamp(2rem, 4.6vw, 3.3rem);
+}
+
+.portfolio-root p {
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  line-height: 1.55;
+  margin: 0 0 1em;
+  font-weight: 500;
+}
+
+.portfolio-root .hint {
+  font-weight: 800;
+  opacity: 0.75;
+}
+
+.portfolio-root .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.portfolio-root .chip {
+  padding: 0.45em 1em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid var(--portfolio-accent);
+  font-weight: 800;
+  color: inherit;
+  text-decoration: none;
+}
+
+.portfolio-root .proj {
+  border-left: 5px solid var(--portfolio-accent);
+  padding: 0.1em 0 0.1em 0.9em;
+  margin: 0 0 1em;
+}
+
+.portfolio-root .proj b {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.portfolio-root .proj span {
+  opacity: 0.85;
+  font-size: 1rem;
+}
+
+.portfolio-root .proj-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.5em 0;
+  border-radius: 8px;
+}
+
+.portfolio-root .btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.portfolio-root .btn {
+  display: inline-block;
+  padding: 0.7em 1.3em;
+  border-radius: 999px;
+  background: var(--portfolio-accent);
+  color: #1a1040;
+  font-weight: 900;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.portfolio-root .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.portfolio-root .btn:focus-visible,
+.portfolio-root .dot:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.portfolio-root #dots {
+  position: fixed;
+  right: max(14px, 2vw);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 3;
+}
+
+.portfolio-root .dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.portfolio-root .dot.on {
+  background: var(--portfolio-accent);
+  transform: scale(1.35);
+}
+
+.portfolio-root .form-row {
+  margin-bottom: 0.75rem;
+}
+
+.portfolio-root .form-row label {
+  display: block;
+  font-weight: 800;
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+}
+
+.portfolio-root .form-row input,
+.portfolio-root .form-row textarea {
+  width: 100%;
+  padding: 0.55em 0.75em;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.2);
+  color: inherit;
+  font: inherit;
+}
+
+.portfolio-root .hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.portfolio-root .form-status {
+  font-size: 0.95rem;
+  margin: 0.5em 0;
+}
+
+.portfolio-root .form-status--error {
+  color: #ffb4b4;
+}
+
+.portfolio-root .form-status--ok {
+  color: #b8ffd4;
+}
+
+.portfolio-root .load-error {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(27, 20, 100, 0.92);
+  padding: 2rem;
+  text-align: center;
+}
