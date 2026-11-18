@@ -50,15 +50,75 @@ export function mountPortfolioScene(
   const N = PORTFOLIO_SECTION_COUNT;
   const PAL = PORTFOLIO_PALETTE;
 
-  spacer.style.height = `${N * 100}vh`;
+  function layoutViewport() {
+    const vv = window.visualViewport;
+    return {
+      width: vv?.width ?? window.innerWidth,
+      height: vv?.height ?? window.innerHeight,
+    };
+  }
+
+  function sectionHeight() {
+    return layoutViewport().height;
+  }
+
+  function isPhoneLayout() {
+    return layoutViewport().width < 640;
+  }
+
+  function isLowEndDevice() {
+    if (!isPhoneLayout()) {
+      return false;
+    }
+    const cores = navigator.hardwareConcurrency ?? 8;
+    const memory = (navigator as Navigator & { deviceMemory?: number })
+      .deviceMemory;
+    if (cores <= 4) {
+      return true;
+    }
+    return memory !== undefined && memory <= 4;
+  }
+
+  function updateSpacerHeight() {
+    spacer.style.height = `${N * sectionHeight()}px`;
+  }
+
+  updateSpacerHeight();
 
   dots.forEach((b, i) => {
-    b.onclick = () =>
-      window.scrollTo({ top: i * window.innerHeight, behavior: "smooth" });
+    b.onclick = () => {
+      const y = i * sectionHeight();
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      window.scrollTo({ top: y, behavior: reducedMotion ? "auto" : "smooth" });
+    };
   });
 
+  function applyIntroScrollLock(locked: boolean) {
+    if (locked) {
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+      document.body.style.touchAction = "none";
+      document.documentElement.style.overscrollBehavior = "none";
+      document.body.style.overscrollBehavior = "none";
+    } else {
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+      document.body.style.touchAction = "";
+      document.documentElement.style.overscrollBehavior = "";
+      document.body.style.overscrollBehavior = "";
+    }
+  }
+
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  function pixelRatioCap() {
+    const cap = isPhoneLayout() ? 1.5 : 2;
+    return Math.min(window.devicePixelRatio, cap);
+  }
+
+  renderer.setPixelRatio(pixelRatioCap());
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PAL[0][1]);
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 300);
@@ -174,7 +234,9 @@ export function mountPortfolioScene(
     if (b > 0.64) tc.lerp(cDry, 0.6);
     return tc;
   }
-  const bg = new THREE.SphereGeometry(R, 420, 280),
+  const planetWidthSegs = isLowEndDevice() ? 280 : 420;
+  const planetHeightSegs = isLowEndDevice() ? 190 : 280;
+  const bg = new THREE.SphereGeometry(R, planetWidthSegs, planetHeightSegs),
     pa = bg.attributes.position,
     col = new Float32Array(pa.count * 3),
     vv = new THREE.Vector3();
@@ -502,19 +564,63 @@ export function mountPortfolioScene(
 
   let asp = 1,
     ax = 4.5;
-  function resize() {
-    const w = window.innerWidth,
-      h = window.innerHeight;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+  let lastLayoutWidth = 0;
+  let lastLayoutHeight = 0;
+
+  function updateCamera(w: number, h: number) {
     asp = w / h;
-    camera.position.set(0, 1.5, asp < 1 ? 30 : asp < 1.3 ? 24 : 20);
-    camera.lookAt(0, 1.5, 0);
+    camera.aspect = asp;
+    const landscapePhone = asp > 1.12 && h <= 520;
+    const portraitPhone = asp < 0.78;
+
+    if (landscapePhone) {
+      camera.position.set(-2.2, 1.35, asp < 1.85 ? 26 : 22);
+      camera.lookAt(1.4, 1.15, 0);
+    } else if (portraitPhone) {
+      camera.position.set(0, 1.25, 32);
+      camera.lookAt(0, 1.05, 0);
+    } else if (asp < 1) {
+      camera.position.set(0, 1.45, 30);
+      camera.lookAt(0, 1.4, 0);
+    } else if (asp < 1.3) {
+      camera.position.set(0, 1.5, 24);
+      camera.lookAt(0, 1.5, 0);
+    } else {
+      camera.position.set(0, 1.5, 20);
+      camera.lookAt(0, 1.5, 0);
+    }
+
     ax = 0;
     camera.updateProjectionMatrix();
   }
-  window.addEventListener("resize", resize);
-  resize();
+
+  function resize(force = false) {
+    const { width: w, height: h } = layoutViewport();
+    const widthChanged = Math.abs(w - lastLayoutWidth) >= 1;
+    const heightChanged = Math.abs(h - lastLayoutHeight) >= 1;
+
+    if (!force && !widthChanged && heightChanged) {
+      lastLayoutHeight = h;
+      updateSpacerHeight();
+      return;
+    }
+
+    lastLayoutWidth = w;
+    lastLayoutHeight = h;
+    renderer.setPixelRatio(pixelRatioCap());
+    renderer.setSize(w, h, false);
+    updateCamera(w, h);
+    updateSpacerHeight();
+  }
+
+  function onViewportChange() {
+    resize();
+  }
+
+  window.addEventListener("resize", onViewportChange);
+  window.addEventListener("orientationchange", onViewportChange);
+  window.visualViewport?.addEventListener("resize", onViewportChange);
+  resize(true);
 
   const cA = new THREE.Color(),
     cB = new THREE.Color(),
@@ -538,7 +644,7 @@ export function mountPortfolioScene(
     unlocked = false,
     dustDone = false,
     lp = 0;
-  document.documentElement.style.overflow = "hidden";
+  applyIntroScrollLock(true);
   const flames: THREE.Group[] = [];
   [-1, 1].forEach((s) => {
     const g = new THREE.Group();
@@ -594,12 +700,16 @@ export function mountPortfolioScene(
 
   function frame() {
     if (disposed) return;
+    if (document.hidden) {
+      rafId = requestAnimationFrame(frame);
+      return;
+    }
     const t = clock.getElapsedTime();
     if (t0 === null) t0 = t;
     const it = t - t0;
     const contentReady = getContentReady();
     const target = unlocked
-      ? Math.min(N - 1, Math.max(0, window.scrollY / window.innerHeight))
+      ? Math.min(N - 1, Math.max(0, window.scrollY / sectionHeight()))
       : 0;
     cur += (target - cur) * 0.015;
     const dc = cur - prev;
@@ -639,7 +749,7 @@ export function mountPortfolioScene(
     lp = t;
     if (it > 3.4 && !unlocked && contentReady) {
       unlocked = true;
-      document.documentElement.style.overflow = "";
+      applyIntroScrollLock(false);
     }
     const sy = planet.position.y + Math.sqrt(R * R - ax * ax);
     A.position.set(ax + Math.sin(t * 1.3) * 0.25 * (1 - k), sy + off, 0);
@@ -727,8 +837,10 @@ export function mountPortfolioScene(
   return () => {
     disposed = true;
     cancelAnimationFrame(rafId);
-    window.removeEventListener("resize", resize);
-    document.documentElement.style.overflow = "";
+    window.removeEventListener("resize", onViewportChange);
+    window.removeEventListener("orientationchange", onViewportChange);
+    window.visualViewport?.removeEventListener("resize", onViewportChange);
+    applyIntroScrollLock(false);
     disposeObject3D(scene);
     gm.dispose();
     OUT.dispose();

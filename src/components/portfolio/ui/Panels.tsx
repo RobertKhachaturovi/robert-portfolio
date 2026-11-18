@@ -18,19 +18,19 @@ export function Panels({ data, panelRefs }: Props) {
 
   return (
     <div id="panels">
-      <div ref={setRef(0)} className="p">
+      <div ref={setRef(0)} className="p p--hero">
         <HeroSection hero={data.hero} />
       </div>
-      <div ref={setRef(1)} className="p">
+      <div ref={setRef(1)} className="p p--about">
         <AboutSection about={data.about} />
       </div>
-      <div ref={setRef(2)} className="p">
+      <div ref={setRef(2)} className="p p--skills">
         <SkillsSection skills={data.skills} />
       </div>
-      <div ref={setRef(3)} className="p p--scrollable">
+      <div ref={setRef(3)} className="p p--scrollable p--projects">
         <ProjectsSection projects={data.projects} />
       </div>
-      <div ref={setRef(4)} className="p p--scrollable">
+      <div ref={setRef(4)} className="p p--scrollable p--contact">
         <ContactSection contact={data.contact} />
       </div>
     </div>

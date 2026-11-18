@@ -7,11 +7,11 @@ type Props = {
 
 export function AboutSection({ about }: Props) {
   return (
-    <>
+    <section className="about-section" aria-label={PORTFOLIO_LABELS.aboutHeading}>
       <h2>{PORTFOLIO_LABELS.aboutHeading}</h2>
       {about.paragraphs.map((paragraph, index) => (
         <p key={index}>{paragraph}</p>
       ))}
-    </>
+    </section>
   );
 }

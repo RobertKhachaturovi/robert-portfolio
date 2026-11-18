@@ -51,7 +51,7 @@ export function ContactSection({ contact }: Props) {
   const phoneHref = contact?.phone ? `tel:${contact.phone.replace(/\s/g, "")}` : null;
 
   return (
-    <>
+    <section className="contact-section" aria-label={PORTFOLIO_LABELS.contactHeading}>
       <h2>{PORTFOLIO_LABELS.contactHeading}</h2>
       <p>{PORTFOLIO_LABELS.contactLead}</p>
       {contact?.contactText ? <p>{contact.contactText}</p> : null}
@@ -84,7 +84,7 @@ export function ContactSection({ contact }: Props) {
         ) : null}
       </div>
 
-      <form className="contact-form" onSubmit={onSubmit} style={{ marginTop: "1.25em" }}>
+      <form className="contact-form" onSubmit={onSubmit}>
         <div className="hp" aria-hidden="true">
           <label htmlFor="portfolio-company">Company</label>
           <input
@@ -150,12 +150,16 @@ export function ContactSection({ contact }: Props) {
           </p>
         ) : null}
 
-        <button type="submit" className="btn" disabled={formState === "sending"}>
+        <button
+          type="submit"
+          className="btn contact-form__submit"
+          disabled={formState === "sending"}
+        >
           {formState === "sending"
             ? PORTFOLIO_LABELS.formSending
             : PORTFOLIO_LABELS.formSubmit}
         </button>
       </form>
-    </>
+    </section>
   );
 }

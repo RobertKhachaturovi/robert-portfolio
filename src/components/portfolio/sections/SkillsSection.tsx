@@ -8,9 +8,9 @@ type Props = {
 
 export function SkillsSection({ skills }: Props) {
   return (
-    <>
+    <section className="skills-section" aria-label={PORTFOLIO_LABELS.skillsHeading}>
       <h2>{PORTFOLIO_LABELS.skillsHeading}</h2>
-      <div className="chips">
+      <div className="chips skills-chips">
         {skills.map((skill) =>
           skill.websiteUrl ? (
             <a
@@ -27,6 +27,6 @@ export function SkillsSection({ skills }: Props) {
           ),
         )}
       </div>
-    </>
+    </section>
   );
 }
