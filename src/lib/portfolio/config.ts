@@ -4,7 +4,10 @@ export const PORTFOLIO_LABELS = {
   scrollHint: "Scroll down — the astronaut will walk on",
   aboutHeading: "About me",
   skillsHeading: "Skills",
-  projectsHeading: "Projects",
+  projectsHeading: "Проекты",
+  projectsSubtitle: "Немного моих последних работ",
+  projectsViewAll: "Все проекты",
+  projectsShowLess: "Свернуть",
   contactHeading: "Let's connect",
   contactLead:
     "Tell me about your idea — we can start the journey together.",

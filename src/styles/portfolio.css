@@ -108,29 +108,388 @@
   text-decoration: none;
 }
 
-.portfolio-root .proj {
-  border-left: 5px solid var(--portfolio-accent);
-  padding: 0.1em 0 0.1em 0.9em;
-  margin: 0 0 1em;
+.portfolio-root .projects-section {
+  --accent: var(--portfolio-accent);
 }
 
-.portfolio-root .proj b {
-  display: block;
-  font-size: 1.15rem;
+.portfolio-root .projects-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 0 0 1.25rem;
+  font-size: clamp(0.95rem, 1.4vw, 1.05rem);
+  font-weight: 600;
+  opacity: 0.92;
+  line-height: 1.4;
+}
+
+.portfolio-root .projects-subtitle-line {
+  flex: 1;
+  min-width: 2.5rem;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--accent) 0%,
+    color-mix(in srgb, var(--accent) 55%, transparent) 45%,
+    transparent 100%
+  );
+}
+
+.portfolio-root .projects-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.portfolio-root .projects-card {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+.portfolio-root .projects-card--open {
+  border: 2px solid var(--accent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent),
+    0 0 32px color-mix(in srgb, var(--accent) 52%, transparent);
+}
+
+.portfolio-root .projects-card--open .projects-card__badge,
+.portfolio-root .projects-card--open .projects-card__chev {
+  border-color: color-mix(in srgb, var(--accent) 75%, #fff);
+  background: color-mix(in srgb, var(--accent) 35%, rgba(0, 0, 0, 0.4));
+}
+
+.portfolio-root .projects-card__heading {
+  margin: 0;
+  font: inherit;
+}
+
+.portfolio-root .projects-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.85rem 0.9rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.portfolio-root .projects-card__header:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.portfolio-root .projects-card__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--accent);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 28%, rgba(0, 0, 0, 0.45));
+}
+
+.portfolio-root .projects-card__badge svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.portfolio-root .projects-card__title {
+  flex: 1;
+  font-size: 1.05rem;
   font-weight: 900;
+  line-height: 1.25;
 }
 
-.portfolio-root .proj span {
-  opacity: 0.85;
-  font-size: 1rem;
+.portfolio-root .projects-card__chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: var(--accent);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 50%, rgba(255, 255, 255, 0.25));
+  background: color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.08));
+  transition: transform 250ms ease;
 }
 
-.portfolio-root .proj-img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin: 0.5em 0;
-  border-radius: 8px;
+.portfolio-root .projects-card__chev--up {
+  transform: rotate(180deg);
+}
+
+.portfolio-root .projects-card__collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 250ms ease;
+}
+
+.portfolio-root .projects-card--open .projects-card__collapse {
+  grid-template-rows: 1fr;
+}
+
+.portfolio-root .projects-card__collapse-inner {
+  overflow: hidden;
+}
+
+.portfolio-root .projects-card__body {
+  display: flex;
+  gap: 0.85rem;
+  padding: 0 0.95rem 1rem;
+  align-items: flex-start;
+}
+
+.portfolio-root .projects-card__body--no-image .projects-card__copy {
+  width: 100%;
+}
+
+.portfolio-root .projects-card__thumb {
+  width: 5.5rem;
+  height: 5.5rem;
+  object-fit: cover;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.portfolio-root .projects-card__copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.portfolio-root .projects-card__desc {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.portfolio-root .projects-card__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.portfolio-root .projects-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4em 0.85em;
+  border-radius: 999px;
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, rgba(0, 0, 0, 0.35));
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: color-mix(in srgb, var(--accent) 25%, #fff);
+  text-decoration: none;
+}
+
+.portfolio-root .projects-pill--tag {
+  border-color: var(--accent);
+}
+
+.portfolio-root .projects-pill--link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.portfolio-root .projects-view-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  margin-top: 0.85rem;
+  background: color-mix(in srgb, var(--accent) 10%, rgba(0, 0, 0, 0.35));
+  color: var(--portfolio-ink);
+  border: 2px solid color-mix(in srgb, var(--accent) 85%, #fff);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.portfolio-root .projects-view-all:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.portfolio-root .projects-card__chev svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 640px) {
+  .portfolio-root .p.p--scrollable:has(.projects-section) {
+    top: calc(env(safe-area-inset-top, 0px) + 4vh);
+    left: max(4vw, 14px);
+    width: min(calc(100vw - 52px), 400px);
+    /* Almost full viewport so the list is not clipped mid-card */
+    max-height: calc(
+      100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) -
+        3rem
+    );
+    max-height: calc(
+      100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) -
+        3rem
+    );
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--portfolio-accent) 45%, transparent)
+      transparent;
+  }
+
+  .portfolio-root .p.p--scrollable:has(.projects-section)::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .portfolio-root .p.p--scrollable:has(.projects-section)::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--portfolio-accent) 40%, rgba(255, 255, 255, 0.35));
+    border-radius: 999px;
+  }
+
+  .portfolio-root .projects-section h2 {
+    font-size: clamp(1.5rem, 6.5vw, 1.75rem);
+    margin-bottom: 0.28em;
+    text-shadow:
+      0 2px 14px rgba(0, 0, 0, 0.9),
+      0 1px 0 rgba(20, 10, 60, 0.55);
+  }
+
+  .portfolio-root .projects-subtitle {
+    margin-bottom: 0.65rem;
+    font-size: 0.8rem;
+    gap: 0.5rem;
+    opacity: 1;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+  }
+
+  .portfolio-root .projects-subtitle-line {
+    height: 2px;
+  }
+
+  .portfolio-root .projects-accordion {
+    gap: 0.38rem;
+  }
+
+  .portfolio-root .projects-card {
+    border-radius: 14px;
+    background: color-mix(
+      in srgb,
+      var(--portfolio-bg) 50%,
+      rgba(6, 8, 36, 0.94)
+    );
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  .portfolio-root .projects-card--open {
+    background: color-mix(
+      in srgb,
+      var(--portfolio-bg) 40%,
+      rgba(4, 6, 30, 0.96)
+    );
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent),
+      0 0 24px color-mix(in srgb, var(--accent) 48%, transparent),
+      0 6px 20px rgba(0, 0, 0, 0.45);
+  }
+
+  .portfolio-root .projects-card__header {
+    padding: 0.48rem 0.58rem;
+    gap: 0.45rem;
+  }
+
+  .portfolio-root .projects-card__badge {
+    width: 1.9rem;
+    height: 1.9rem;
+    border-width: 1.25px;
+  }
+
+  .portfolio-root .projects-card__badge svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .portfolio-root .projects-card__title {
+    font-size: 0.86rem;
+    line-height: 1.2;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  }
+
+  .portfolio-root .projects-card__chev {
+    width: 1.55rem;
+    height: 1.55rem;
+    border-width: 1.25px;
+  }
+
+  .portfolio-root .projects-card__chev svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .portfolio-root .projects-card__body {
+    padding: 0 0.55rem 0.6rem;
+    gap: 0.5rem;
+  }
+
+  .portfolio-root .projects-card__thumb {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 10px;
+  }
+
+  .portfolio-root .projects-card__desc {
+    font-size: 0.78rem;
+    line-height: 1.38;
+    margin-bottom: 0.45rem;
+    opacity: 1;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+  }
+
+  .portfolio-root .projects-card__pills {
+    gap: 0.35rem;
+  }
+
+  .portfolio-root .projects-pill {
+    padding: 0.28em 0.55em;
+    font-size: 0.68rem;
+    border-width: 1.5px;
+    background: color-mix(in srgb, var(--accent) 14%, rgba(0, 0, 0, 0.55));
+  }
+
+  .portfolio-root .projects-view-all {
+    margin-top: 0.5rem;
+    padding: 0.5em 0.85em;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .portfolio-root .projects-card__body {
+    flex-direction: column;
+  }
+
+  .portfolio-root .projects-card__thumb {
+    width: 100%;
+    height: auto;
+    max-height: 6.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-root .projects-card__collapse,
+  .portfolio-root .projects-card__chev {
+    transition: none;
+  }
 }
 
 .portfolio-root .btns {
