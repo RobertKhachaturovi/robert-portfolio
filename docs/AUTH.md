@@ -57,7 +57,7 @@ curl -s -b cookies.txt -c cookies.txt -X POST http://localhost:3000/api/auth/log
 
 ### Protected mutations
 
-All `POST`, `PATCH`, and `DELETE` routes under `/api/tech-stack`, `/api/projects`, `/api/about-me`, and `/api/contact` require an admin session and pass **origin** checks in production.
+All `POST`, `PATCH`, and `DELETE` routes under `/api/tech-stack`, `/api/skill-categories`, `/api/projects`, `/api/about-me`, and `/api/contact` require an admin session and pass **origin** checks in production.
 
 ```bash
 curl -s -b cookies.txt -X POST http://localhost:3000/api/projects \

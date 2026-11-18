@@ -35,7 +35,7 @@ echo "OK: public GET /api/tech-stack 200"
 MUT_CODE="$(curl -s -o /dev/null -w "%{http_code}" -X POST "$BASE/api/tech-stack" \
   -H "Content-Type: application/json" \
   -H "Origin: $BASE" \
-  -d '{"name":"x","category":"TOOL"}')"
+  -d '{"name":"x","categorySlug":"tool"}')"
 if [ "$MUT_CODE" != "401" ]; then
   echo "FAIL: unauthenticated mutation returned $MUT_CODE (expected 401)"
   exit 1
@@ -45,7 +45,7 @@ echo "OK: unauthenticated mutation 401"
 BAD_ORIGIN="$(curl -s -o /dev/null -w "%{http_code}" -X POST "$BASE/api/tech-stack" \
   -H "Content-Type: application/json" \
   -H "Origin: http://evil.example" \
-  -d '{"name":"x","category":"TOOL"}')"
+  -d '{"name":"x","categorySlug":"tool"}')"
 if [ "$BAD_ORIGIN" != "403" ]; then
   echo "FAIL: bad Origin returned $BAD_ORIGIN (expected 403)"
   exit 1

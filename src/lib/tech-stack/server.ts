@@ -3,11 +3,24 @@ import { prisma } from "@/src/lib/prisma";
 import { HttpError } from "@/src/lib/http-error";
 import { slugify } from "@/src/lib/tech-stack/slug";
 import { resolvePublicIsVisibleFilter } from "@/src/lib/auth/visibility-policy";
+import { resolveCategoryIdForTechStack } from "@/src/lib/skill-category/server";
 import type {
   CreateTechStackInput,
   ListTechStackQuery,
   UpdateTechStackInput,
 } from "@/src/lib/tech-stack/schemas";
+
+const techStackInclude = {
+  category: {
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      sortOrder: true,
+      isVisible: true,
+    },
+  },
+} satisfies Prisma.TechStackInclude;
 
 function toPrismaJson(
   value: CreateTechStackInput["skills"] | UpdateTechStackInput["skills"],
@@ -51,8 +64,22 @@ function buildListWhere(
 ): Prisma.TechStackWhereInput {
   const where: Prisma.TechStackWhereInput = {};
 
-  if (query.category !== undefined) {
-    where.category = query.category;
+  if (query.categoryId !== undefined) {
+    where.categoryId = query.categoryId;
+  }
+
+  const categoryFilter: Prisma.SkillCategoryWhereInput = {};
+
+  if (query.categorySlug !== undefined) {
+    categoryFilter.slug = query.categorySlug;
+  }
+
+  if (!isAdmin) {
+    categoryFilter.isVisible = true;
+  }
+
+  if (Object.keys(categoryFilter).length > 0) {
+    where.category = categoryFilter;
   }
 
   if (query.isFeatured !== undefined) {
@@ -74,6 +101,7 @@ export async function listTechStacks(
   return prisma.techStack.findMany({
     where: buildListWhere(query, options.isAdmin),
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    include: techStackInclude,
   });
 }
 
@@ -81,13 +109,20 @@ export async function getTechStackById(
   id: string,
   options: { isAdmin: boolean },
 ) {
-  const item = await prisma.techStack.findUnique({ where: { id } });
+  const item = await prisma.techStack.findUnique({
+    where: { id },
+    include: techStackInclude,
+  });
 
   if (!item) {
     throw new HttpError(404, `Tech stack item with id ${id} does not exist`);
   }
 
   if (!options.isAdmin && !item.isVisible) {
+    throw new HttpError(404, `Tech stack item with id ${id} does not exist`);
+  }
+
+  if (!options.isAdmin && !item.category.isVisible) {
     throw new HttpError(404, `Tech stack item with id ${id} does not exist`);
   }
 
@@ -102,12 +137,16 @@ export async function createTechStack(input: CreateTechStackInput) {
   }
 
   const slug = await resolveUniqueSlug(baseSlug);
+  const categoryId = await resolveCategoryIdForTechStack({
+    categoryId: input.categoryId,
+    categorySlug: input.categorySlug,
+  });
 
   return prisma.techStack.create({
     data: {
       name: input.name,
       slug,
-      category: input.category,
+      categoryId,
       level: input.level ?? null,
       description: input.description ?? null,
       iconUrl: input.iconUrl ?? null,
@@ -117,6 +156,7 @@ export async function createTechStack(input: CreateTechStackInput) {
       isFeatured: input.isFeatured ?? false,
       isVisible: input.isVisible ?? true,
     },
+    include: techStackInclude,
   });
 }
 
@@ -129,12 +169,21 @@ export async function updateTechStack(id: string, input: UpdateTechStackInput) {
     slug = await resolveUniqueSlug(slug, id);
   }
 
+  let categoryId: string | undefined;
+
+  if (input.categoryId !== undefined || input.categorySlug !== undefined) {
+    categoryId = await resolveCategoryIdForTechStack({
+      categoryId: input.categoryId,
+      categorySlug: input.categorySlug,
+    });
+  }
+
   return prisma.techStack.update({
     where: { id },
     data: {
       ...(input.name !== undefined ? { name: input.name } : {}),
       ...(slug !== undefined ? { slug } : {}),
-      ...(input.category !== undefined ? { category: input.category } : {}),
+      ...(categoryId !== undefined ? { categoryId } : {}),
       ...(input.level !== undefined ? { level: input.level } : {}),
       ...(input.description !== undefined
         ? { description: input.description }
@@ -148,6 +197,7 @@ export async function updateTechStack(id: string, input: UpdateTechStackInput) {
       ...(input.isFeatured !== undefined ? { isFeatured: input.isFeatured } : {}),
       ...(input.isVisible !== undefined ? { isVisible: input.isVisible } : {}),
     },
+    include: techStackInclude,
   });
 }
 

@@ -1,9 +1,6 @@
 import "dotenv/config";
-import {
-  ProjectStatus,
-  SkillLevel,
-  TechCategory,
-} from "../generated/prisma/enums";
+import { ProjectStatus, SkillLevel } from "../generated/prisma/enums";
+import { LEGACY_SKILL_CATEGORY_SEEDS } from "../src/lib/skill-category/default-categories";
 import { prisma } from "../src/lib/prisma";
 
 /**
@@ -32,10 +29,30 @@ async function main() {
     },
   });
 
+  const categoryBySlug = new Map<string, string>();
+
+  for (const category of LEGACY_SKILL_CATEGORY_SEEDS) {
+    const row = await prisma.skillCategory.upsert({
+      where: { slug: category.slug },
+      create: {
+        name: category.name,
+        slug: category.slug,
+        sortOrder: category.sortOrder,
+        isVisible: true,
+      },
+      update: {
+        name: category.name,
+        sortOrder: category.sortOrder,
+        isVisible: true,
+      },
+    });
+    categoryBySlug.set(category.slug, row.id);
+  }
+
   const skills: Array<{
     slug: string;
     name: string;
-    category: TechCategory;
+    categorySlug: string;
     level: SkillLevel;
     sortOrder: number;
     websiteUrl?: string;
@@ -43,7 +60,7 @@ async function main() {
     {
       slug: "typescript",
       name: "TypeScript",
-      category: TechCategory.LANGUAGE,
+      categorySlug: "language",
       level: SkillLevel.ADVANCED,
       sortOrder: 0,
       websiteUrl: "https://www.typescriptlang.org/",
@@ -51,7 +68,7 @@ async function main() {
     {
       slug: "nextjs",
       name: "Next.js",
-      category: TechCategory.FRAMEWORK,
+      categorySlug: "framework",
       level: SkillLevel.ADVANCED,
       sortOrder: 1,
       websiteUrl: "https://nextjs.org/",
@@ -59,7 +76,7 @@ async function main() {
     {
       slug: "react",
       name: "React",
-      category: TechCategory.LIBRARY,
+      categorySlug: "library",
       level: SkillLevel.ADVANCED,
       sortOrder: 2,
       websiteUrl: "https://react.dev/",
@@ -67,7 +84,7 @@ async function main() {
     {
       slug: "prisma",
       name: "Prisma",
-      category: TechCategory.DATABASE,
+      categorySlug: "database",
       level: SkillLevel.ADVANCED,
       sortOrder: 3,
       websiteUrl: "https://www.prisma.io/",
@@ -75,7 +92,7 @@ async function main() {
     {
       slug: "threejs",
       name: "Three.js",
-      category: TechCategory.LIBRARY,
+      categorySlug: "library",
       level: SkillLevel.INTERMEDIATE,
       sortOrder: 4,
       websiteUrl: "https://threejs.org/",
@@ -83,23 +100,34 @@ async function main() {
     {
       slug: "tailwind",
       name: "Tailwind CSS",
-      category: TechCategory.STYLING,
+      categorySlug: "styling",
       level: SkillLevel.ADVANCED,
       sortOrder: 5,
     },
   ];
 
   for (const skill of skills) {
+    const categoryId = categoryBySlug.get(skill.categorySlug);
+
+    if (!categoryId) {
+      throw new Error(`Missing seed category: ${skill.categorySlug}`);
+    }
+
     await prisma.techStack.upsert({
       where: { slug: skill.slug },
       create: {
-        ...skill,
+        name: skill.name,
+        slug: skill.slug,
+        categoryId,
+        level: skill.level,
+        sortOrder: skill.sortOrder,
+        websiteUrl: skill.websiteUrl ?? null,
         isVisible: true,
         isFeatured: skill.sortOrder < 3,
       },
       update: {
         name: skill.name,
-        category: skill.category,
+        categoryId,
         level: skill.level,
         sortOrder: skill.sortOrder,
         websiteUrl: skill.websiteUrl ?? null,

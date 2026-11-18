@@ -18,7 +18,7 @@ describe("security-critical API routes", () => {
       },
       body: JSON.stringify({
         name: "Test",
-        category: "TOOL",
+        categorySlug: "tool",
       }),
     });
 
