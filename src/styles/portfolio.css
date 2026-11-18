@@ -424,6 +424,8 @@
   margin: 0;
   opacity: 0.9;
 }
+
+
 .portfolio-root .projects-subtitle {
   display: flex;
   align-items: center;
@@ -716,6 +718,48 @@
       0 6px 20px rgba(0, 0, 0, 0.45);
   }
 
+  .portfolio-root .skills-card {
+    border-radius: 14px;
+  }
+
+  .portfolio-root .skills-card--expanded {
+    padding: 0.55rem 0.58rem 0.65rem;
+  }
+
+  .portfolio-root .skills-card--collapsed {
+    padding: 0.48rem 0.58rem;
+  }
+
+  .portfolio-root .skills-card__badge {
+    width: 1.9rem;
+    height: 1.9rem;
+    border-width: 1.25px;
+  }
+
+  .portfolio-root .skills-card__badge svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .portfolio-root .skills-card__title {
+    font-size: 0.86rem;
+    line-height: 1.2;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  }
+
+  .portfolio-root .skills-card__chev {
+    width: 1.65rem;
+    height: 1.65rem;
+    border-width: 1.25px;
+  }
+
+  .portfolio-root .skills-card__count {
+    min-width: 1.65rem;
+    height: 1.65rem;
+    font-size: 0.75rem;
+    border-width: 1.25px;
+  }
+
   .portfolio-root .projects-card__header {
     padding: 0.48rem 0.58rem;
     gap: 0.45rem;
@@ -888,6 +932,305 @@
   }
 }
 
+.portfolio-root .contact-section {
+  --accent: var(--portfolio-accent);
+}
+
+.portfolio-root .contact-card {
+  position: relative;
+  padding: 1rem 1.05rem 1.15rem;
+  border-radius: 22px;
+  background: color-mix(
+    in srgb,
+    var(--portfolio-bg) 42%,
+    rgba(4, 8, 38, 0.94)
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden;
+}
+
+.portfolio-root .contact-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 23px;
+  padding: 1.5px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #5ab6ff 75%, #fff) 0%,
+    color-mix(in srgb, var(--accent) 65%, #fff) 35%,
+    color-mix(in srgb, #e879c8 70%, #fff) 70%,
+    color-mix(in srgb, #a07bff 75%, #fff) 100%
+  );
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.portfolio-root .contact-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.55rem;
+}
+
+.portfolio-root .contact-card__brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  flex-shrink: 0;
+  border-radius: 14px;
+  color: #fff;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.35));
+  background: color-mix(in srgb, var(--accent) 22%, rgba(0, 0, 0, 0.45));
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.portfolio-root .contact-card__brand svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.portfolio-root .contact-card__title {
+  margin: 0;
+  font-size: clamp(1.35rem, 4vw, 1.75rem);
+  font-weight: 900;
+  line-height: 1.15;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+}
+
+.portfolio-root .contact-card__title-accent {
+  background: linear-gradient(
+    95deg,
+    #f6b88a 0%,
+    #e879c8 45%,
+    #c4a5ff 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.portfolio-root .contact-card__lead {
+  margin: 0 0 0.45rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  font-weight: 500;
+  opacity: 0.92;
+}
+
+.portfolio-root .contact-card__lead--extra {
+  display: none;
+}
+
+.portfolio-root .contact-card__note {
+  opacity: 0.85;
+  font-size: 0.82rem;
+}
+
+.portfolio-root .contact-card__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.9rem 0 0.75rem;
+}
+
+.portfolio-root .contact-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.35rem;
+  padding: 0.38em 0.9em;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: color-mix(in srgb, var(--portfolio-bg) 35%, rgba(0, 0, 0, 0.45));
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.portfolio-root .contact-social-link__icon {
+  display: inline-flex;
+  width: 1.1rem;
+  height: 1.1rem;
+  opacity: 0.95;
+}
+
+.portfolio-root .contact-social-link__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.portfolio-root .contact-social-link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.portfolio-root .contact-card__divider {
+  display: flex;
+  justify-content: center;
+  margin: 0.35rem 0 0.75rem;
+  color: color-mix(in srgb, var(--accent) 70%, #fff);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 45%, transparent));
+}
+
+.portfolio-root .contact-card__divider svg {
+  width: min(100%, 220px);
+  height: 16px;
+}
+
+.portfolio-root .contact-card .contact-form {
+  margin-top: 0;
+}
+
+.portfolio-root .contact-field {
+  position: relative;
+  margin-bottom: 0.65rem;
+}
+
+.portfolio-root .contact-field__icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  width: 1.15rem;
+  height: 1.15rem;
+  color: color-mix(in srgb, var(--accent) 80%, #fff);
+  pointer-events: none;
+  opacity: 0.95;
+}
+
+.portfolio-root .contact-field--message .contact-field__icon {
+  top: 1rem;
+  transform: none;
+}
+
+.portfolio-root .contact-field__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.portfolio-root .contact-field__control {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.62rem 0.85rem 0.62rem 2.5rem;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  background: color-mix(in srgb, var(--portfolio-bg) 30%, rgba(0, 0, 0, 0.5));
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  resize: vertical;
+}
+
+.portfolio-root .contact-field--message .contact-field__control {
+  min-height: 6.5rem;
+  padding-top: 0.75rem;
+}
+
+.portfolio-root .contact-field__control::placeholder {
+  color: color-mix(in srgb, var(--portfolio-ink) 55%, #8fa8ff);
+  opacity: 1;
+}
+
+.portfolio-root .contact-field__control:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  border-color: color-mix(in srgb, var(--accent) 65%, #fff);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.portfolio-root .contact-form__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.35rem;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 900;
+  font-size: 1rem;
+  color: #1a1238;
+  background: linear-gradient(
+    95deg,
+    #f6b88a 0%,
+    #f08fae 42%,
+    #e879c8 78%,
+    #d090ff 100%
+  );
+  box-shadow:
+    0 0 18px color-mix(in srgb, #e879c8 45%, transparent),
+    0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.portfolio-root .contact-form__submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.portfolio-root .contact-form__submit:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.portfolio-root .contact-form__submit-icon {
+  display: inline-flex;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.portfolio-root .contact-form__submit-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.portfolio-root .contact-form__submit-text {
+  flex: 1;
+  text-align: left;
+}
+
+.portfolio-root .contact-form__submit-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 50%;
+  background: rgba(26, 18, 56, 0.22);
+}
+
+.portfolio-root .contact-form__submit-arrow svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+@media (min-width: 641px) {
+  .portfolio-root .contact-card__lead--extra {
+    display: block;
+  }
+
+  .portfolio-root .contact-form__submit {
+    width: auto;
+    min-width: min(100%, 280px);
+  }
+}
+
 .portfolio-root .form-row {
   margin-bottom: 0.75rem;
 }
@@ -926,10 +1269,6 @@
 
 .portfolio-root .contact-form {
   margin-top: 1.25em;
-}
-
-.portfolio-root .contact-form__submit {
-  width: 100%;
 }
 
 .portfolio-root .p--hero h1 {
@@ -981,10 +1320,24 @@
   }
 
   .portfolio-root .p.p--scrollable.p--contact,
-  .portfolio-root .p.p--scrollable.p--projects {
+  .portfolio-root .p.p--scrollable.p--projects,
+  .portfolio-root .p.p--scrollable.p--skills {
     max-height: calc(
       100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 3rem
     );
+  }
+
+  .portfolio-root .p.p--scrollable.p--skills {
+    top: calc(env(safe-area-inset-top, 0px) + 4vh);
+    left: max(4vw, 14px);
+    width: min(calc(100vw - 52px), 400px);
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--portfolio-accent) 45%, transparent)
+      transparent;
+  }
+
+  .portfolio-root .skills-card__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .portfolio-root h1 {
@@ -1007,51 +1360,49 @@
     min-height: 2.75rem;
   }
 
-  .portfolio-root .skills-card {
-    border-radius: 14px;
+  .portfolio-root .skills-chips {
+    gap: 0.5rem;
   }
 
-  .portfolio-root .skills-card--expanded {
-    padding: 0.55rem 0.58rem 0.65rem;
+  .portfolio-root .contact-card {
+    padding: 0.85rem 0.85rem 1rem;
+    border-radius: 18px;
+  }
 
-  .portfolio-root .skills-card--collapsed {
-    padding: 0.48rem 0.58rem;
+  .portfolio-root .contact-card__title {
+    font-size: clamp(1.55rem, 7vw, 1.85rem);
+  }
 
-  .portfolio-root .skills-card__badge {
-    width: 1.9rem;
-    height: 1.9rem;
-    border-width: 1.25px;
+  .portfolio-root .contact-card__lead {
+    font-size: 0.82rem;
+    margin-bottom: 0.35rem;
+  }
 
-  .portfolio-root .skills-card__badge svg {
-    width: 1rem;
-    height: 1rem;
+  .portfolio-root .contact-card__social {
+    justify-content: space-around;
+    gap: 0.35rem;
+    margin: 1rem 0 0.85rem;
+  }
 
-  .portfolio-root .skills-card__title {
-    font-size: 0.86rem;
-    line-height: 1.2;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  .portfolio-root .contact-social-link {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 4.5rem;
+    min-height: auto;
+    padding: 0.55rem 0.4rem 0.45rem;
+    border-radius: 16px;
+    text-align: center;
+    font-size: 0.72rem;
+  }
 
-  .portfolio-root .skills-card__chev {
-    width: 1.65rem;
-    height: 1.65rem;
+  .portfolio-root .contact-social-link__icon {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
 
-  .portfolio-root .skills-card__count {
-    min-width: 1.65rem;
-    font-size: 0.75rem;
-
-  .portfolio-root .p.p--scrollable.p--skills {
-    max-height: calc(
-      100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 3rem
-    );
-
-    top: calc(env(safe-area-inset-top, 0px) + 4vh);
-    left: max(4vw, 14px);
-  .portfolio-root .skills-card__grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  .portfolio-root .skills-chips {
-    gap: 0.5rem;
-  .portfolio-root .skills-chips {
-    gap: 0.5rem;
+  .portfolio-root .contact-form__submit {
+    width: 100%;
   }
 }
 

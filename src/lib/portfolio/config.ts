@@ -17,10 +17,13 @@ export const PORTFOLIO_LABELS = {
   contactHeading: "Let's connect",
   contactLead:
     "Tell me about your idea — we can start the journey together.",
+  contactLeadExtra:
+    "Questions about a project or collaboration? Send a message below.",
   formName: "Name",
   formEmail: "Email",
   formMessage: "Message",
-  formSubmit: "Send message",
+  formMessagePlaceholder: "Message...",
+  formSubmit: "Send Message",
   formSending: "Sending…",
   formSuccess: "Thanks! Your message was sent.",
   formError: "Could not send. Please try again later.",
