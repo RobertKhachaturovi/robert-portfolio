@@ -9,6 +9,7 @@ import {
   recordContactMessageAttempt,
 } from "@/src/lib/contact-message/rate-limit";
 import { contactMessageBodySchema } from "@/src/lib/contact-message/schemas";
+import { notifyContactInbox } from "@/src/lib/contact-message/notify-inbox";
 import { createContactMessage } from "@/src/lib/contact-message/server";
 
 export async function POST(request: Request) {
@@ -46,6 +47,16 @@ export async function POST(request: Request) {
       },
       ipHash,
     );
+
+    try {
+      await notifyContactInbox({
+        name: parsed.data.name,
+        email: parsed.data.email,
+        message: parsed.data.message,
+      });
+    } catch (mailError) {
+      console.error("[contact] Failed to send inbox notification", mailError);
+    }
 
     recordContactMessageAttempt(rateKey);
 
