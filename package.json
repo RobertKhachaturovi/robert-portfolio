@@ -13,6 +13,8 @@
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
     "db:seed:portfolio": "tsx prisma/seed-portfolio.ts",
+    "seed:demo-skills": "tsx prisma/seed-demo-skills.ts",
+    "clean:demo-skills": "tsx prisma/clean-demo-skills.ts",
     "count:portfolio": "tsx scripts/count-portfolio-data.ts",
     "verify:admin-db": "tsx scripts/verify-admin-db.ts",
     "verify:admin-http": "bash scripts/verify-admin-http.sh",

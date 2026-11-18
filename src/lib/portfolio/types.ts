@@ -7,10 +7,35 @@ export type PortfolioAbout = {
   paragraphs: string[];
 };
 
+export type PortfolioSkillCategory = {
+  id: string;
+  slug: string;
+  name: string;
+  sortOrder: number;
+};
+
+export type PortfolioSkillItem = {
+  id: string;
+  name: string;
+  slug: string;
+  websiteUrl: string | null;
+  iconUrl: string | null;
+  categoryId: string;
+  categorySlug: string;
+  categoryName: string;
+  sortOrder: number;
+};
+
+/** @deprecated Use PortfolioSkillItem inside PortfolioSkillsData */
 export type PortfolioSkillChip = {
   id: string;
   name: string;
   websiteUrl: string | null;
+};
+
+export type PortfolioSkillsData = {
+  categories: PortfolioSkillCategory[];
+  items: PortfolioSkillItem[];
 };
 
 export type PortfolioProjectItem = {
@@ -35,7 +60,7 @@ export type PortfolioContactProfile = {
 export type PortfolioPageData = {
   hero: PortfolioHero;
   about: PortfolioAbout;
-  skills: PortfolioSkillChip[];
+  skills: PortfolioSkillsData;
   projects: PortfolioProjectItem[];
   contact: PortfolioContactProfile | null;
 };

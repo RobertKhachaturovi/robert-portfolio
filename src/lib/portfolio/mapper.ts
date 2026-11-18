@@ -1,4 +1,10 @@
-import type { AboutMe, Contact, Project, TechStack } from "@/generated/prisma/client";
+import type {
+  AboutMe,
+  Contact,
+  Project,
+  SkillCategory,
+  TechStack,
+} from "@/generated/prisma/client";
 import { isSafeHttpUrl } from "@/src/lib/portfolio/urls";
 import type {
   PortfolioAbout,
@@ -6,8 +12,15 @@ import type {
   PortfolioHero,
   PortfolioPageData,
   PortfolioProjectItem,
-  PortfolioSkillChip,
+  PortfolioSkillsData,
 } from "@/src/lib/portfolio/types";
+
+type TechStackWithCategory = TechStack & {
+  category: Pick<
+    SkillCategory,
+    "id" | "name" | "slug" | "sortOrder" | "isVisible"
+  >;
+};
 
 function splitParagraphs(content: string): string[] {
   return content
@@ -44,12 +57,32 @@ export function mapHeroAndAbout(
   };
 }
 
-export function mapTechStack(items: TechStack[]): PortfolioSkillChip[] {
-  return items.map((item) => ({
+export function mapSkillsSection(input: {
+  categories: SkillCategory[];
+  techStack: TechStackWithCategory[];
+}): PortfolioSkillsData {
+  const categories = input.categories
+    .filter((category) => category.isVisible)
+    .map((category) => ({
+      id: category.id,
+      slug: category.slug,
+      name: category.name,
+      sortOrder: category.sortOrder,
+    }));
+
+  const items = input.techStack.map((item) => ({
     id: item.id,
     name: item.name,
+    slug: item.slug,
     websiteUrl: isSafeHttpUrl(item.websiteUrl) ? item.websiteUrl : null,
+    iconUrl: isSafeHttpUrl(item.iconUrl) ? item.iconUrl : null,
+    categoryId: item.category.id,
+    categorySlug: item.category.slug,
+    categoryName: item.category.name,
+    sortOrder: item.sortOrder,
   }));
+
+  return { categories, items };
 }
 
 function techTagsFromJson(value: Project["techStack"]): string[] {
@@ -99,7 +132,8 @@ export function mapContactProfile(
 
 export function buildPortfolioPageData(input: {
   aboutMe: AboutMe[];
-  techStack: TechStack[];
+  categories: SkillCategory[];
+  techStack: TechStackWithCategory[];
   projects: Project[];
   contacts: Contact[];
 }): PortfolioPageData {
@@ -108,7 +142,10 @@ export function buildPortfolioPageData(input: {
   return {
     hero,
     about,
-    skills: mapTechStack(input.techStack),
+    skills: mapSkillsSection({
+      categories: input.categories,
+      techStack: input.techStack,
+    }),
     projects: mapProjects(input.projects),
     contact: mapContactProfile(input.contacts),
   };

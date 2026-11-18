@@ -24,7 +24,7 @@ export function Panels({ data, panelRefs }: Props) {
       <div ref={setRef(1)} className="p p--about">
         <AboutSection about={data.about} />
       </div>
-      <div ref={setRef(2)} className="p p--skills">
+      <div ref={setRef(2)} className="p p--scrollable p--skills">
         <SkillsSection skills={data.skills} />
       </div>
       <div ref={setRef(3)} className="p p--scrollable p--projects">

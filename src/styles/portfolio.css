@@ -126,6 +126,304 @@
   --accent: var(--portfolio-accent);
 }
 
+.portfolio-root .skills-section {
+  --accent: var(--portfolio-accent);
+}
+
+.portfolio-root .skills-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: min(26rem, 58dvh);
+  padding: 0.85rem 0.9rem 1rem;
+  border-radius: 18px;
+  background: color-mix(
+    in srgb,
+    var(--portfolio-bg) 50%,
+    rgba(6, 8, 36, 0.94)
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+.portfolio-root .skills-card--expanded {
+  border: 2px solid var(--accent);
+  background: color-mix(
+    in srgb,
+    var(--portfolio-bg) 40%,
+    rgba(4, 6, 30, 0.96)
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent),
+    0 0 24px color-mix(in srgb, var(--accent) 48%, transparent),
+    0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.portfolio-root .skills-card--expanded .skills-card__badge,
+.portfolio-root .skills-card--expanded .skills-card__chev,
+.portfolio-root .skills-card--expanded .skills-card__count {
+  border-color: color-mix(in srgb, var(--accent) 75%, #fff);
+  background: color-mix(in srgb, var(--accent) 35%, rgba(0, 0, 0, 0.4));
+}
+
+.portfolio-root .skills-card--collapsed {
+  max-height: none;
+  padding: 0.48rem 0.58rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+.portfolio-root .skills-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.portfolio-root .skills-card__header-start {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.portfolio-root .skills-card__header-end {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.portfolio-root .skills-card--expanded .skills-card__header {
+  margin-bottom: 0.85rem;
+}
+
+.portfolio-root .skills-card__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.portfolio-root .skills-card--collapsed .skills-card__body {
+  display: none;
+}
+
+.portfolio-root .skills-card__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--accent);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 28%, rgba(0, 0, 0, 0.45));
+}
+
+.portfolio-root .skills-card__badge svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.portfolio-root .skills-card__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1.25;
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+.portfolio-root .skills-card__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: var(--accent);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 50%, rgba(255, 255, 255, 0.25));
+  background: color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.08));
+}
+
+.portfolio-root .skills-card__chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: var(--accent);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 50%, rgba(255, 255, 255, 0.25));
+  background: color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.08));
+  padding: 0;
+  cursor: pointer;
+  transition: transform 250ms ease;
+}
+
+.portfolio-root .skills-card__chev:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.portfolio-root .skills-card__chev--up {
+  transform: rotate(180deg);
+}
+
+.portfolio-root .skills-card__chev svg {
+  width: 14px;
+  height: 14px;
+}
+
+.portfolio-root .skills-card__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+  flex-shrink: 0;
+}
+
+.portfolio-root .skills-card__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--accent) 45%, transparent) transparent;
+  padding-right: 0.15rem;
+}
+
+.portfolio-root .skills-card__scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.portfolio-root .skills-card__scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--accent) 40%, rgba(255, 255, 255, 0.35));
+  border-radius: 999px;
+}
+
+.portfolio-root .skills-filter {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.35em 0.75em;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.22);
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.portfolio-root .skills-filter--active {
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, rgba(0, 0, 0, 0.35));
+  color: color-mix(in srgb, var(--accent) 25%, #fff);
+}
+
+.portfolio-root .skills-filter:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.portfolio-root .skills-card__grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.portfolio-root .skills-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  min-height: 5.5rem;
+  padding: 0.5rem 0.35rem 0.45rem;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: color-mix(in srgb, var(--accent) 8%, rgba(0, 0, 0, 0.35));
+  color: inherit;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.portfolio-root .skills-tile--static {
+  cursor: default;
+}
+
+.portfolio-root .skills-tile:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.portfolio-root .skills-tile__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.portfolio-root .skills-tile__icon img {
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+}
+
+.portfolio-root .skills-tile__fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 25%, rgba(255, 255, 255, 0.1));
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.portfolio-root .skills-tile__name {
+  display: block;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.portfolio-root .skills-card__meta {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0.88;
+  text-align: center;
+}
+
+.portfolio-root .skills-card--empty {
+  text-align: center;
+}
+
+.portfolio-root .skills-card__empty {
+  margin: 0;
+  opacity: 0.9;
+}
 .portfolio-root .projects-subtitle {
   display: flex;
   align-items: center;
@@ -709,6 +1007,49 @@
     min-height: 2.75rem;
   }
 
+  .portfolio-root .skills-card {
+    border-radius: 14px;
+  }
+
+  .portfolio-root .skills-card--expanded {
+    padding: 0.55rem 0.58rem 0.65rem;
+
+  .portfolio-root .skills-card--collapsed {
+    padding: 0.48rem 0.58rem;
+
+  .portfolio-root .skills-card__badge {
+    width: 1.9rem;
+    height: 1.9rem;
+    border-width: 1.25px;
+
+  .portfolio-root .skills-card__badge svg {
+    width: 1rem;
+    height: 1rem;
+
+  .portfolio-root .skills-card__title {
+    font-size: 0.86rem;
+    line-height: 1.2;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+
+  .portfolio-root .skills-card__chev {
+    width: 1.65rem;
+    height: 1.65rem;
+
+  .portfolio-root .skills-card__count {
+    min-width: 1.65rem;
+    font-size: 0.75rem;
+
+  .portfolio-root .p.p--scrollable.p--skills {
+    max-height: calc(
+      100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 3rem
+    );
+
+    top: calc(env(safe-area-inset-top, 0px) + 4vh);
+    left: max(4vw, 14px);
+  .portfolio-root .skills-card__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .portfolio-root .skills-chips {
+    gap: 0.5rem;
   .portfolio-root .skills-chips {
     gap: 0.5rem;
   }
