@@ -1,8 +1,32 @@
 .portfolio-root {
   --portfolio-ink: #fff;
-  --portfolio-bg: #1b1464;
+  --portfolio-bg: #050b2e;
   --portfolio-accent: #4fd1a5;
   --portfolio-panel-pad: 0;
+  --portfolio-glass-radius: 28px;
+  --portfolio-glass-border: 1.5px;
+  --portfolio-glass-gradient: linear-gradient(
+    118deg,
+    rgba(192, 132, 252, 0.92) 0%,
+    rgba(244, 114, 182, 0.82) 26%,
+    rgba(129, 140, 248, 0.62) 52%,
+    rgba(34, 211, 238, 0.88) 100%
+  );
+  --portfolio-glass-shadow:
+    0 0 28px rgba(168, 85, 247, 0.2),
+    0 0 42px rgba(34, 211, 238, 0.11),
+    0 14px 38px rgba(0, 0, 0, 0.36);
+  --portfolio-glass-inner: color-mix(in srgb,
+      var(--portfolio-bg) 38%,
+      rgba(10, 8, 38, 0.9));
+  --portfolio-glass-inner-blur: blur(20px);
+  --portfolio-glass-pill-border: 1.5px solid rgba(255, 255, 255, 0.28);
+  --portfolio-glass-pill-bg: color-mix(in srgb,
+      var(--portfolio-bg) 30%,
+      rgba(255, 255, 255, 0.06));
+  --portfolio-glass-muted-border: 1.5px solid rgba(255, 255, 255, 0.22);
+  --portfolio-glass-muted-bg: rgba(0, 0, 0, 0.22);
+  --portfolio-glass-icon-color: color-mix(in srgb, var(--portfolio-accent) 55%, #fff);
   box-sizing: border-box;
   position: relative;
   min-height: 100vh;
@@ -27,13 +51,13 @@
 @media (prefers-color-scheme: dark) {
   .portfolio-root:not([data-theme="light"]) {
     --portfolio-ink: #fff;
-    --portfolio-bg: #1b1464;
+    --portfolio-bg: #050b2e;
   }
 }
 
 .portfolio-root[data-theme="dark"] {
   --portfolio-ink: #fff;
-  --portfolio-bg: #1b1464;
+  --portfolio-bg: #050b2e;
 }
 
 .portfolio-root canvas.portfolio-canvas {
@@ -72,6 +96,12 @@
 .portfolio-root .p--scrollable {
   max-height: min(72vh, 680px);
   max-height: min(72dvh, 680px);
+}
+
+.portfolio-root .p.p--hero,
+.portfolio-root .p.p--about {
+  --portfolio-panel-pad: 0;
+  width: min(600px, calc(100vw - max(6vw, 24px) * 2));
 }
 
 .portfolio-root h1,
@@ -130,50 +160,71 @@
   --accent: var(--portfolio-accent);
 }
 
-.portfolio-root .skills-card {
+.portfolio-root .skills-card,
+.portfolio-root .projects-card,
+.portfolio-root .contact-card {
   position: relative;
+  z-index: 0;
+  isolation: isolate;
+  border: none;
+  border-radius: var(--portfolio-glass-radius);
+  background: transparent;
+  box-shadow: var(--portfolio-glass-shadow);
+  overflow: hidden;
+}
+
+.portfolio-root .skills-card::before,
+.portfolio-root .projects-card::before,
+.portfolio-root .contact-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--portfolio-glass-border);
+  background: var(--portfolio-glass-gradient);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.portfolio-root .skills-card::after,
+.portfolio-root .projects-card::after,
+.portfolio-root .contact-card::after {
+  content: "";
+  position: absolute;
+  inset: var(--portfolio-glass-border);
+  border-radius: calc(var(--portfolio-glass-radius) - var(--portfolio-glass-border));
+  background: var(--portfolio-glass-inner);
+  backdrop-filter: var(--portfolio-glass-inner-blur);
+  -webkit-backdrop-filter: var(--portfolio-glass-inner-blur);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.portfolio-root .skills-card > *,
+.portfolio-root .projects-card > *,
+.portfolio-root .contact-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.portfolio-root .skills-card {
   display: flex;
   flex-direction: column;
   max-height: min(26rem, 58dvh);
   padding: 0.85rem 0.9rem 1rem;
-  border-radius: 18px;
-  background: color-mix(
-    in srgb,
-    var(--portfolio-bg) 50%,
-    rgba(6, 8, 36, 0.94)
-  );
-  border: 1.5px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  overflow: hidden;
-}
-
-.portfolio-root .skills-card--expanded {
-  border: 2px solid var(--accent);
-  background: color-mix(
-    in srgb,
-    var(--portfolio-bg) 40%,
-    rgba(4, 6, 30, 0.96)
-  );
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent),
-    0 0 24px color-mix(in srgb, var(--accent) 48%, transparent),
-    0 6px 20px rgba(0, 0, 0, 0.45);
-}
-
-.portfolio-root .skills-card--expanded .skills-card__badge,
-.portfolio-root .skills-card--expanded .skills-card__chev,
-.portfolio-root .skills-card--expanded .skills-card__count {
-  border-color: color-mix(in srgb, var(--accent) 75%, #fff);
-  background: color-mix(in srgb, var(--accent) 35%, rgba(0, 0, 0, 0.4));
 }
 
 .portfolio-root .skills-card--collapsed {
   max-height: none;
   padding: 0.48rem 0.58rem;
-  border: 1.5px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
 }
 
 .portfolio-root .skills-card__header {
@@ -224,9 +275,9 @@
   height: 2.5rem;
   flex-shrink: 0;
   border-radius: 50%;
-  color: var(--accent);
-  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  background: color-mix(in srgb, var(--accent) 28%, rgba(0, 0, 0, 0.45));
+  color: var(--portfolio-glass-icon-color);
+  border: var(--portfolio-glass-pill-border);
+  background: var(--portfolio-glass-pill-bg);
 }
 
 .portfolio-root .skills-card__badge svg {
@@ -239,7 +290,8 @@
   font-size: 1.05rem;
   font-weight: 900;
   line-height: 1.25;
-  text-shadow: none;
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(20, 10, 60, 0.35);
   white-space: nowrap;
 }
 
@@ -253,9 +305,9 @@
   border-radius: 999px;
   font-size: 0.82rem;
   font-weight: 900;
-  color: var(--accent);
-  border: 1.5px solid color-mix(in srgb, var(--accent) 50%, rgba(255, 255, 255, 0.25));
-  background: color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.08));
+  color: var(--portfolio-glass-icon-color);
+  border: var(--portfolio-glass-pill-border);
+  background: var(--portfolio-glass-pill-bg);
 }
 
 .portfolio-root .skills-card__chev {
@@ -265,9 +317,9 @@
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  color: var(--accent);
-  border: 1.5px solid color-mix(in srgb, var(--accent) 50%, rgba(255, 255, 255, 0.25));
-  background: color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.08));
+  color: var(--portfolio-glass-icon-color);
+  border: var(--portfolio-glass-pill-border);
+  background: var(--portfolio-glass-pill-bg);
   padding: 0;
   cursor: pointer;
   transition: transform 250ms ease;
@@ -303,7 +355,7 @@
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--accent) 45%, transparent) transparent;
+  scrollbar-color: color-mix(in srgb, #c084fc 45%, transparent) transparent;
   padding-right: 0.15rem;
 }
 
@@ -312,7 +364,7 @@
 }
 
 .portfolio-root .skills-card__scroll::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--accent) 40%, rgba(255, 255, 255, 0.35));
+  background: color-mix(in srgb, #c084fc 40%, rgba(255, 255, 255, 0.35));
   border-radius: 999px;
 }
 
@@ -322,19 +374,20 @@
   min-height: 2.25rem;
   padding: 0.35em 0.75em;
   border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  background: rgba(0, 0, 0, 0.22);
+  border: var(--portfolio-glass-muted-border);
+  background: var(--portfolio-glass-muted-bg);
   color: inherit;
   font: inherit;
   font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
 }
 
 .portfolio-root .skills-filter--active {
-  border: 2px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, rgba(0, 0, 0, 0.35));
-  color: color-mix(in srgb, var(--accent) 25%, #fff);
+  border: var(--portfolio-glass-pill-border);
+  background: var(--portfolio-glass-pill-bg);
+  color: #fff;
 }
 
 .portfolio-root .skills-filter:focus-visible {
@@ -357,14 +410,15 @@
   min-height: 5.5rem;
   padding: 0.5rem 0.35rem 0.45rem;
   border-radius: 14px;
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  background: color-mix(in srgb, var(--accent) 8%, rgba(0, 0, 0, 0.35));
+  border: var(--portfolio-glass-pill-border);
+  background: var(--portfolio-glass-pill-bg);
   color: inherit;
   text-decoration: none;
   font-weight: 800;
   font-size: 0.72rem;
   line-height: 1.2;
   text-align: center;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
 }
 
 .portfolio-root .skills-tile--static {
@@ -397,7 +451,8 @@
   width: 2rem;
   height: 2rem;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--accent) 25%, rgba(255, 255, 255, 0.1));
+  background: var(--portfolio-glass-muted-bg);
+  border: var(--portfolio-glass-muted-border);
   font-size: 1rem;
   font-weight: 900;
 }
@@ -412,8 +467,9 @@
   margin: 0.75rem 0 0.25rem;
   font-size: 0.82rem;
   font-weight: 600;
-  opacity: 0.88;
+  opacity: 0.94;
   text-align: center;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
 }
 
 .portfolio-root .skills-card--empty {
@@ -442,40 +498,16 @@
   min-width: 2.5rem;
   height: 3px;
   border-radius: 999px;
-  background: linear-gradient(
-    to right,
-    var(--accent) 0%,
-    color-mix(in srgb, var(--accent) 55%, transparent) 45%,
-    transparent 100%
-  );
+  background: linear-gradient(to right,
+      var(--accent) 0%,
+      color-mix(in srgb, var(--accent) 55%, transparent) 45%,
+      transparent 100%);
 }
 
 .portfolio-root .projects-accordion {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
-}
-
-.portfolio-root .projects-card {
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  overflow: hidden;
-}
-
-.portfolio-root .projects-card--open {
-  border: 2px solid var(--accent);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent),
-    0 0 32px color-mix(in srgb, var(--accent) 52%, transparent);
-}
-
-.portfolio-root .projects-card--open .projects-card__badge,
-.portfolio-root .projects-card--open .projects-card__chev {
-  border-color: color-mix(in srgb, var(--accent) 75%, #fff);
-  background: color-mix(in srgb, var(--accent) 35%, rgba(0, 0, 0, 0.4));
 }
 
 .portfolio-root .projects-card__heading {
@@ -511,9 +543,9 @@
   height: 2.5rem;
   flex-shrink: 0;
   border-radius: 50%;
-  color: var(--accent);
-  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  background: color-mix(in srgb, var(--accent) 28%, rgba(0, 0, 0, 0.45));
+  color: var(--portfolio-glass-icon-color);
+  border: var(--portfolio-glass-pill-border);
+  background: var(--portfolio-glass-pill-bg);
 }
 
 .portfolio-root .projects-card__badge svg {
@@ -526,6 +558,8 @@
   font-size: 1.05rem;
   font-weight: 900;
   line-height: 1.25;
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(20, 10, 60, 0.35);
 }
 
 .portfolio-root .projects-card__chev {
@@ -535,9 +569,9 @@
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  color: var(--accent);
-  border: 1.5px solid color-mix(in srgb, var(--accent) 50%, rgba(255, 255, 255, 0.25));
-  background: color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.08));
+  color: var(--portfolio-glass-icon-color);
+  border: var(--portfolio-glass-pill-border);
+  background: var(--portfolio-glass-pill-bg);
   transition: transform 250ms ease;
 }
 
@@ -574,7 +608,8 @@
   width: 5.5rem;
   height: 5.5rem;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: 14px;
+  border: var(--portfolio-glass-pill-border);
   flex-shrink: 0;
 }
 
@@ -585,10 +620,11 @@
 
 .portfolio-root .projects-card__desc {
   margin: 0 0 0.75rem;
-  font-size: 0.95rem;
-  line-height: 1.5;
+  font-size: clamp(0.95rem, 1.55vw, 1.12rem);
+  line-height: 1.62;
   font-weight: 500;
-  opacity: 0.9;
+  opacity: 0.94;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
 }
 
 .portfolio-root .projects-card__pills {
@@ -603,16 +639,18 @@
   gap: 0.35rem;
   padding: 0.4em 0.85em;
   border-radius: 999px;
-  border: 2px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, rgba(0, 0, 0, 0.35));
+  border: var(--portfolio-glass-pill-border);
+  background: var(--portfolio-glass-pill-bg);
   font-weight: 800;
   font-size: 0.82rem;
-  color: color-mix(in srgb, var(--accent) 25%, #fff);
+  color: inherit;
   text-decoration: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
 }
 
 .portfolio-root .projects-pill--tag {
-  border-color: var(--accent);
+  border: var(--portfolio-glass-muted-border);
+  background: var(--portfolio-glass-muted-bg);
 }
 
 .portfolio-root .projects-pill--link:focus-visible {
@@ -627,10 +665,11 @@
   gap: 0.45rem;
   width: 100%;
   margin-top: 0.85rem;
-  background: color-mix(in srgb, var(--accent) 10%, rgba(0, 0, 0, 0.35));
+  background: var(--portfolio-glass-pill-bg);
   color: var(--portfolio-ink);
-  border: 2px solid color-mix(in srgb, var(--accent) 85%, #fff);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 22%, transparent);
+  border: var(--portfolio-glass-pill-border);
+  box-shadow: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
 }
 
 .portfolio-root .projects-view-all:focus-visible {
@@ -649,17 +688,10 @@
     left: max(4vw, 14px);
     width: min(calc(100vw - 52px), 400px);
     /* Almost full viewport so the list is not clipped mid-card */
-    max-height: calc(
-      100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) -
-        3rem
-    );
-    max-height: calc(
-      100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) -
-        3rem
-    );
+    max-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 3rem);
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 3rem);
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--portfolio-accent) 45%, transparent)
-      transparent;
+    scrollbar-color: color-mix(in srgb, var(--portfolio-accent) 45%, transparent) transparent;
   }
 
   .portfolio-root .p.p--scrollable.p--projects::-webkit-scrollbar {
@@ -693,33 +725,6 @@
 
   .portfolio-root .projects-accordion {
     gap: 0.38rem;
-  }
-
-  .portfolio-root .projects-card {
-    border-radius: 14px;
-    background: color-mix(
-      in srgb,
-      var(--portfolio-bg) 50%,
-      rgba(6, 8, 36, 0.94)
-    );
-    border-color: rgba(255, 255, 255, 0.4);
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
-  }
-
-  .portfolio-root .projects-card--open {
-    background: color-mix(
-      in srgb,
-      var(--portfolio-bg) 40%,
-      rgba(4, 6, 30, 0.96)
-    );
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent),
-      0 0 24px color-mix(in srgb, var(--accent) 48%, transparent),
-      0 6px 20px rgba(0, 0, 0, 0.45);
-  }
-
-  .portfolio-root .skills-card {
-    border-radius: 14px;
   }
 
   .portfolio-root .skills-card--expanded {
@@ -819,8 +824,6 @@
   .portfolio-root .projects-pill {
     padding: 0.28em 0.55em;
     font-size: 0.68rem;
-    border-width: 1.5px;
-    background: color-mix(in srgb, var(--accent) 14%, rgba(0, 0, 0, 0.55));
   }
 
   .portfolio-root .projects-view-all {
@@ -843,6 +846,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .portfolio-root .projects-card__collapse,
   .portfolio-root .projects-card__chev {
     transition: none;
@@ -937,41 +941,7 @@
 }
 
 .portfolio-root .contact-card {
-  position: relative;
-  padding: 1rem 1.05rem 1.15rem;
-  border-radius: 22px;
-  background: color-mix(
-    in srgb,
-    var(--portfolio-bg) 42%,
-    rgba(4, 8, 38, 0.94)
-  );
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.42);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  overflow: hidden;
-}
-
-.portfolio-root .contact-card::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: 23px;
-  padding: 1.5px;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, #5ab6ff 75%, #fff) 0%,
-    color-mix(in srgb, var(--accent) 65%, #fff) 35%,
-    color-mix(in srgb, #e879c8 70%, #fff) 70%,
-    color-mix(in srgb, #a07bff 75%, #fff) 100%
-  );
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  -webkit-mask-composite: xor;
-  pointer-events: none;
-  z-index: -1;
+  padding: 1.4rem 1.5rem 1.3rem;
 }
 
 .portfolio-root .contact-card__header {
@@ -989,10 +959,10 @@
   height: 2.65rem;
   flex-shrink: 0;
   border-radius: 14px;
-  color: #fff;
-  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.35));
-  background: color-mix(in srgb, var(--accent) 22%, rgba(0, 0, 0, 0.45));
-  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--portfolio-glass-icon-color);
+  border: var(--portfolio-glass-pill-border);
+  background: var(--portfolio-glass-pill-bg);
+  box-shadow: none;
 }
 
 .portfolio-root .contact-card__brand svg {
@@ -1005,27 +975,21 @@
   font-size: clamp(1.35rem, 4vw, 1.75rem);
   font-weight: 900;
   line-height: 1.15;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(20, 10, 60, 0.35);
 }
 
 .portfolio-root .contact-card__title-accent {
-  background: linear-gradient(
-    95deg,
-    #f6b88a 0%,
-    #e879c8 45%,
-    #c4a5ff 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #fff;
 }
 
 .portfolio-root .contact-card__lead {
   margin: 0 0 0.45rem;
-  font-size: 0.86rem;
-  line-height: 1.45;
+  font-size: clamp(0.95rem, 1.55vw, 1.12rem);
+  line-height: 1.62;
   font-weight: 500;
-  opacity: 0.92;
+  opacity: 0.94;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
 }
 
 .portfolio-root .contact-card__lead--extra {
@@ -1051,12 +1015,13 @@
   min-height: 2.35rem;
   padding: 0.38em 0.9em;
   border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  background: color-mix(in srgb, var(--portfolio-bg) 35%, rgba(0, 0, 0, 0.45));
+  border: var(--portfolio-glass-pill-border);
+  background: var(--portfolio-glass-pill-bg);
   color: inherit;
   text-decoration: none;
   font-size: 0.82rem;
   font-weight: 800;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
 }
 
 .portfolio-root .contact-social-link__icon {
@@ -1080,8 +1045,8 @@
   display: flex;
   justify-content: center;
   margin: 0.35rem 0 0.75rem;
-  color: color-mix(in srgb, var(--accent) 70%, #fff);
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 45%, transparent));
+  color: rgba(255, 255, 255, 0.45);
+  filter: drop-shadow(0 0 10px rgba(192, 132, 252, 0.35));
 }
 
 .portfolio-root .contact-card__divider svg {
@@ -1106,7 +1071,7 @@
   display: inline-flex;
   width: 1.15rem;
   height: 1.15rem;
-  color: color-mix(in srgb, var(--accent) 80%, #fff);
+  color: var(--portfolio-glass-icon-color);
   pointer-events: none;
   opacity: 0.95;
 }
@@ -1126,8 +1091,8 @@
   min-height: 2.75rem;
   padding: 0.62rem 0.85rem 0.62rem 2.5rem;
   border-radius: 14px;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  background: color-mix(in srgb, var(--portfolio-bg) 30%, rgba(0, 0, 0, 0.5));
+  border: var(--portfolio-glass-muted-border);
+  background: var(--portfolio-glass-muted-bg);
   color: inherit;
   font: inherit;
   font-size: 0.95rem;
@@ -1140,15 +1105,16 @@
 }
 
 .portfolio-root .contact-field__control::placeholder {
-  color: color-mix(in srgb, var(--portfolio-ink) 55%, #8fa8ff);
+  color: color-mix(in srgb, var(--portfolio-ink) 55%, transparent);
   opacity: 1;
 }
 
 .portfolio-root .contact-field__control:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 2px;
-  border-color: color-mix(in srgb, var(--accent) 65%, #fff);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
+  border: var(--portfolio-glass-pill-border);
+  background: var(--portfolio-glass-pill-bg);
+  box-shadow: none;
 }
 
 .portfolio-root .contact-form__submit {
@@ -1160,23 +1126,16 @@
   min-height: 3rem;
   margin-top: 0.35rem;
   padding: 0.65rem 1rem;
-  border: 0;
+  border: var(--portfolio-glass-pill-border);
   border-radius: 999px;
   cursor: pointer;
   font: inherit;
   font-weight: 900;
   font-size: 1rem;
-  color: #1a1238;
-  background: linear-gradient(
-    95deg,
-    #f6b88a 0%,
-    #f08fae 42%,
-    #e879c8 78%,
-    #d090ff 100%
-  );
-  box-shadow:
-    0 0 18px color-mix(in srgb, #e879c8 45%, transparent),
-    0 4px 14px rgba(0, 0, 0, 0.35);
+  color: var(--portfolio-ink);
+  background: var(--portfolio-glass-pill-bg);
+  box-shadow: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
 }
 
 .portfolio-root .contact-form__submit:disabled {
@@ -1212,7 +1171,9 @@
   width: 1.85rem;
   height: 1.85rem;
   border-radius: 50%;
-  background: rgba(26, 18, 56, 0.22);
+  border: var(--portfolio-glass-muted-border);
+  background: var(--portfolio-glass-muted-bg);
+  color: var(--portfolio-glass-icon-color);
 }
 
 .portfolio-root .contact-form__submit-arrow svg {
@@ -1271,23 +1232,191 @@
   margin-top: 1.25em;
 }
 
-.portfolio-root .p--hero h1 {
+.portfolio-root .glass-text-card {
+  width: 100%;
+  max-width: 100%;
+}
+
+.portfolio-root .glass-text-card__surface {
+  position: relative;
+  border-radius: var(--portfolio-glass-radius);
+  padding: var(--portfolio-glass-border);
+  background: var(--portfolio-glass-gradient);
+  box-shadow: var(--portfolio-glass-shadow);
+}
+
+.portfolio-root .glass-text-card__content {
+  border-radius: calc(var(--portfolio-glass-radius) - var(--portfolio-glass-border));
+  padding: 1.4rem 1.5rem 1.3rem;
+  background: var(--portfolio-glass-inner);
+  backdrop-filter: var(--portfolio-glass-inner-blur);
+  -webkit-backdrop-filter: var(--portfolio-glass-inner-blur);
+}
+
+.portfolio-root .glass-text-card__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+  padding: 0.32rem 0.78rem 0.32rem 0.58rem;
+  border-radius: 999px;
+  border: var(--portfolio-glass-pill-border);
+  background: var(--portfolio-glass-pill-bg);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+}
+
+.portfolio-root .glass-text-card__pill-icon {
+  display: inline-flex;
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--portfolio-glass-icon-color);
+}
+
+.portfolio-root .glass-text-card__pill-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.portfolio-root .glass-text-card__title {
+  margin: 0;
+  font-weight: 900;
+  line-height: 1.02;
+  color: #fff;
   text-wrap: balance;
+  text-shadow: 0 3px 0 rgba(20, 10, 60, 0.35);
+}
+
+.portfolio-root .glass-text-card__title-line {
+  display: block;
+}
+
+.portfolio-root .hero-section .glass-text-card__title {
+  font-size: clamp(2.15rem, 6.2vw, 4.2rem);
+}
+
+.portfolio-root .about-section .glass-text-card__title {
+  font-size: clamp(2rem, 5.4vw, 3.6rem);
 }
 
 @supports (hyphens: auto) {
-  .portfolio-root .p--hero h1 {
+  .portfolio-root .glass-text-card__title {
     hyphens: auto;
   }
 }
 
-.portfolio-root .hero-scroll-hint {
+.portfolio-root .glass-text-card__title-rule {
+  display: block;
+  width: min(9.5rem, 58%);
+  height: 5px;
+  margin: 0.55rem 0 1rem;
+  border-radius: 999px;
+  background: linear-gradient(to right,
+      #c084fc 0%,
+      #f472b6 55%,
+      rgba(244, 114, 182, 0.15) 100%);
+  box-shadow: 0 0 14px rgba(192, 132, 252, 0.45);
+}
+
+.portfolio-root .glass-text-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.portfolio-root .glass-text-card__text {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.55vw, 1.12rem);
+  line-height: 1.62;
+  font-weight: 500;
+  opacity: 0.94;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+}
+
+.portfolio-root .glass-text-card__scroll {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 1.15rem 0 0;
+  font-size: clamp(0.82rem, 1.35vw, 0.95rem);
+  font-weight: 800;
+  line-height: 1.45;
+  opacity: 0.82;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+}
+
+.portfolio-root .glass-text-card__scroll-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 50%;
+  border: var(--portfolio-glass-pill-border);
+  background: var(--portfolio-glass-pill-bg);
+  color: var(--portfolio-glass-icon-color);
+}
+
+.portfolio-root .glass-text-card__scroll-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.portfolio-root .glass-text-card__scroll-text {
+  padding-top: 0.35rem;
   max-width: 22rem;
 }
 
 @media (max-width: 1024px) {
   .portfolio-root {
     --portfolio-panel-pad: 0.65rem 0.85rem;
+    --portfolio-glass-radius: 22px;
+    --portfolio-glass-shadow:
+      0 0 22px rgba(168, 85, 247, 0.16),
+      0 0 32px rgba(34, 211, 238, 0.09),
+      0 10px 30px rgba(0, 0, 0, 0.34);
+  }
+
+  .portfolio-root .p.p--hero,
+  .portfolio-root .p.p--about,
+  .portfolio-root .p.p--skills,
+  .portfolio-root .p.p--projects,
+  .portfolio-root .p.p--contact {
+    --portfolio-panel-pad: 0;
+  }
+
+  .portfolio-root .p.p--hero::before,
+  .portfolio-root .p.p--about::before,
+  .portfolio-root .p.p--skills::before,
+  .portfolio-root .p.p--projects::before,
+  .portfolio-root .p.p--contact::before {
+    content: none;
+    display: none;
+  }
+
+  .portfolio-root .glass-text-card__content {
+    padding: 1.05rem 1.1rem 1rem;
+  }
+
+  .portfolio-root .hero-section .glass-text-card__title {
+    font-size: clamp(1.85rem, 8vw, 2.5rem);
+  }
+
+  .portfolio-root .about-section .glass-text-card__title {
+    font-size: clamp(1.65rem, 7.2vw, 2.15rem);
+  }
+
+  .portfolio-root .glass-text-card__text {
+    font-size: clamp(0.88rem, 3.6vw, 1rem);
+    line-height: 1.55;
+  }
+
+  .portfolio-root .glass-text-card__pill {
+    margin-bottom: 0.75rem;
+    font-size: 0.78rem;
   }
 
   .portfolio-root .p::before {
@@ -1295,11 +1424,9 @@
     position: absolute;
     inset: 0;
     border-radius: 16px;
-    background: color-mix(
-      in srgb,
-      var(--portfolio-bg) 70%,
-      rgba(8, 6, 36, 0.9)
-    );
+    background: color-mix(in srgb,
+        var(--portfolio-bg) 70%,
+        rgba(8, 6, 36, 0.9));
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
@@ -1309,22 +1436,24 @@
 }
 
 @media (max-width: 640px) {
+
+  .portfolio-root .p.p--hero,
+  .portfolio-root .p.p--about {
+    width: min(calc(100vw - 3.75rem), 400px);
+  }
+
   .portfolio-root .p {
     left: max(4vw, 14px);
     width: min(calc(100vw - 3.75rem), 400px);
     top: calc(env(safe-area-inset-top, 0px) + max(4dvh, 20px));
-    max-height: min(
-      52dvh,
-      calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 38dvh)
-    );
+    max-height: min(52dvh,
+        calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 38dvh));
   }
 
   .portfolio-root .p.p--scrollable.p--contact,
   .portfolio-root .p.p--scrollable.p--projects,
   .portfolio-root .p.p--scrollable.p--skills {
-    max-height: calc(
-      100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 3rem
-    );
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 3rem);
   }
 
   .portfolio-root .p.p--scrollable.p--skills {
@@ -1332,8 +1461,7 @@
     left: max(4vw, 14px);
     width: min(calc(100vw - 52px), 400px);
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--portfolio-accent) 45%, transparent)
-      transparent;
+    scrollbar-color: color-mix(in srgb, var(--portfolio-accent) 45%, transparent) transparent;
   }
 
   .portfolio-root .skills-card__grid {
@@ -1365,8 +1493,7 @@
   }
 
   .portfolio-root .contact-card {
-    padding: 0.85rem 0.85rem 1rem;
-    border-radius: 18px;
+    padding: 1.05rem 1.1rem 1rem;
   }
 
   .portfolio-root .contact-card__title {
@@ -1374,7 +1501,8 @@
   }
 
   .portfolio-root .contact-card__lead {
-    font-size: 0.82rem;
+    font-size: clamp(0.88rem, 3.6vw, 1rem);
+    line-height: 1.55;
     margin-bottom: 0.35rem;
   }
 
@@ -1420,9 +1548,7 @@
   .portfolio-root .p {
     top: calc(env(safe-area-inset-top, 0px) + 2.5dvh);
     width: min(46vw, 420px);
-    max-height: calc(
-      100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 1.25rem
-    );
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 1.25rem);
   }
 
   .portfolio-root h1 {
@@ -1447,6 +1573,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .portfolio-root .dot,
   .portfolio-root .dot::before {
     transition: none;
@@ -1481,7 +1608,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(27, 20, 100, 0.92);
+  background: rgba(5, 11, 46, 0.92);
   padding: 2rem;
   text-align: center;
 }

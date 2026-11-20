@@ -38,7 +38,7 @@ export function mapHeroAndAbout(
   if (!latest) {
     return {
       hero: { title: fallbackTitle, leadParagraph: null },
-      about: { paragraphs: [] },
+      about: { displayName: "", paragraphs: [] },
     };
   }
 
@@ -47,13 +47,16 @@ export function mapHeroAndAbout(
   if (paragraphs.length <= 1) {
     return {
       hero: { title: latest.title, leadParagraph: null },
-      about: { paragraphs },
+      about: { displayName: latest.title, paragraphs },
     };
   }
 
   return {
     hero: { title: latest.title, leadParagraph: paragraphs[0] ?? null },
-    about: { paragraphs: paragraphs.slice(1) },
+    about: {
+      displayName: latest.title,
+      paragraphs: paragraphs.slice(1),
+    },
   };
 }
 

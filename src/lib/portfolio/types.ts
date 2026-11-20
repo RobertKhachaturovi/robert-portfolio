@@ -4,6 +4,7 @@ export type PortfolioHero = {
 };
 
 export type PortfolioAbout = {
+  displayName: string;
   paragraphs: string[];
 };
 

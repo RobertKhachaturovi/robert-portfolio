@@ -1,0 +1,85 @@
+import type { ReactNode } from "react";
+import {
+  CodeIcon,
+  ScrollDownIcon,
+  ScrollUpIcon,
+} from "@/src/components/portfolio/ui/portfolio-icons";
+
+type Props = {
+  className?: string;
+  ariaLabel: string;
+  pillLabel?: string;
+  heading: string;
+  headingAs: "h1" | "h2";
+  splitName?: boolean;
+  footerHint?: string;
+  footerScrollDirection?: "up" | "down";
+  children?: ReactNode;
+};
+
+function splitHeading(title: string): { first: string; rest: string | null } {
+  const parts = title.trim().split(/\s+/).filter(Boolean);
+  if (parts.length < 2) {
+    return { first: title, rest: null };
+  }
+  return { first: parts[0]!, rest: parts.slice(1).join(" ") };
+}
+
+export function GlassTextCard({
+  className,
+  ariaLabel,
+  pillLabel,
+  heading,
+  headingAs: HeadingTag,
+  splitName = false,
+  footerHint,
+  footerScrollDirection = "down",
+  children,
+}: Props) {
+  const nameParts = splitName ? splitHeading(heading) : null;
+
+  return (
+    <section
+      className={["glass-text-card", className].filter(Boolean).join(" ")}
+      aria-label={ariaLabel}
+    >
+      <div className="glass-text-card__surface">
+        <div className="glass-text-card__content">
+          {pillLabel ? (
+            <div className="glass-text-card__pill">
+              <span className="glass-text-card__pill-icon">
+                <CodeIcon />
+              </span>
+              <span>{pillLabel}</span>
+            </div>
+          ) : null}
+
+          <HeadingTag className="glass-text-card__title">
+            {nameParts ? (
+              <>
+                <span className="glass-text-card__title-line">{nameParts.first}</span>
+                {nameParts.rest ? (
+                  <span className="glass-text-card__title-line">{nameParts.rest}</span>
+                ) : null}
+              </>
+            ) : (
+              heading
+            )}
+          </HeadingTag>
+          <span className="glass-text-card__title-rule" aria-hidden="true" />
+
+          {children ? <div className="glass-text-card__body">{children}</div> : null}
+
+          {footerHint ? (
+            <p className="glass-text-card__scroll">
+              <span className="glass-text-card__scroll-icon">
+                {footerScrollDirection === "up" ? <ScrollUpIcon /> : <ScrollDownIcon />}
+              </span>
+              <span className="glass-text-card__scroll-text">{footerHint}</span>
+            </p>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}

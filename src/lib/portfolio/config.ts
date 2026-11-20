@@ -2,6 +2,7 @@ export const PORTFOLIO_SECTION_COUNT = 5;
 
 export const PORTFOLIO_LABELS = {
   scrollHint: "Scroll down — the astronaut will walk on",
+  heroScrollHint: "Scroll up — the astronaut will walk on",
   aboutHeading: "About me",
   skillsHeading: "Skills",
   skillsViewAll: "Show all",

@@ -1,3 +1,4 @@
+import { GlassTextCard } from "@/src/components/portfolio/ui/GlassTextCard";
 import { PORTFOLIO_LABELS } from "@/src/lib/portfolio/config";
 import type { PortfolioHero } from "@/src/lib/portfolio/types";
 
@@ -7,10 +8,18 @@ type Props = {
 
 export function HeroSection({ hero }: Props) {
   return (
-    <section className="hero-section" aria-label={hero.title}>
-      <h1>{hero.title}</h1>
-      {hero.leadParagraph ? <p>{hero.leadParagraph}</p> : null}
-      <p className="hint hero-scroll-hint">{PORTFOLIO_LABELS.scrollHint}</p>
-    </section>
+    <GlassTextCard
+      className="hero-section"
+      ariaLabel={hero.title}
+      heading={hero.title}
+      headingAs="h1"
+      splitName
+      footerHint={PORTFOLIO_LABELS.heroScrollHint}
+      footerScrollDirection="up"
+    >
+      {hero.leadParagraph ? (
+        <p className="glass-text-card__text">{hero.leadParagraph}</p>
+      ) : null}
+    </GlassTextCard>
   );
 }

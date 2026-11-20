@@ -1,3 +1,4 @@
+import { GlassTextCard } from "@/src/components/portfolio/ui/GlassTextCard";
 import { PORTFOLIO_LABELS } from "@/src/lib/portfolio/config";
 import type { PortfolioAbout } from "@/src/lib/portfolio/types";
 
@@ -6,12 +7,24 @@ type Props = {
 };
 
 export function AboutSection({ about }: Props) {
+  const pillLabel =
+    PORTFOLIO_LABELS.aboutHeading.charAt(0).toUpperCase() +
+    PORTFOLIO_LABELS.aboutHeading.slice(1);
+
   return (
-    <section className="about-section" aria-label={PORTFOLIO_LABELS.aboutHeading}>
-      <h2>{PORTFOLIO_LABELS.aboutHeading}</h2>
+    <GlassTextCard
+      className="about-section"
+      ariaLabel={PORTFOLIO_LABELS.aboutHeading}
+      pillLabel={pillLabel}
+      heading={about.displayName || PORTFOLIO_LABELS.aboutHeading}
+      headingAs="h2"
+      splitName={Boolean(about.displayName)}
+    >
       {about.paragraphs.map((paragraph, index) => (
-        <p key={index}>{paragraph}</p>
+        <p key={index} className="glass-text-card__text">
+          {paragraph}
+        </p>
       ))}
-    </section>
+    </GlassTextCard>
   );
 }
