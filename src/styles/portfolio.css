@@ -101,6 +101,14 @@
 .portfolio-root .p.p--hero,
 .portfolio-root .p.p--about {
   --portfolio-panel-pad: 0;
+}
+
+.portfolio-root .p.p--hero {
+  width: min(500px, calc(100vw - max(6vw, 24px) * 2));
+  max-width: 500px;
+}
+
+.portfolio-root .p.p--about {
   width: min(600px, calc(100vw - max(6vw, 24px) * 2));
 }
 
@@ -323,6 +331,7 @@
   padding: 0;
   cursor: pointer;
   transition: transform 250ms ease;
+  will-change: transform;
 }
 
 .portfolio-root .skills-card__chev:focus-visible {
@@ -573,6 +582,7 @@
   border: var(--portfolio-glass-pill-border);
   background: var(--portfolio-glass-pill-bg);
   transition: transform 250ms ease;
+  will-change: transform;
 }
 
 .portfolio-root .projects-card__chev--up {
@@ -938,6 +948,24 @@
 
 .portfolio-root .contact-section {
   --accent: var(--portfolio-accent);
+  --contact-ui-scale: clamp(0.78, calc(100dvh / 940), 0.9);
+  width: 100%;
+}
+
+.portfolio-root .p.p--contact {
+  max-height: calc(
+    100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) -
+      max(7vh, 3.5rem)
+  );
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.portfolio-root .contact-section .contact-card {
+  transform: scale(var(--contact-ui-scale));
+  transform-origin: top left;
+  width: calc(100% / var(--contact-ui-scale));
+  max-width: calc(100% / var(--contact-ui-scale));
 }
 
 .portfolio-root .contact-card {
@@ -1100,7 +1128,8 @@
 }
 
 .portfolio-root .contact-field--message .contact-field__control {
-  min-height: 6.5rem;
+  min-height: 5.25rem;
+  max-height: 5.75rem;
   padding-top: 0.75rem;
 }
 
@@ -1450,10 +1479,27 @@
         calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 38dvh));
   }
 
-  .portfolio-root .p.p--scrollable.p--contact,
   .portfolio-root .p.p--scrollable.p--projects,
   .portfolio-root .p.p--scrollable.p--skills {
     max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 3rem);
+  }
+
+  .portfolio-root .p.p--scrollable.p--contact {
+    top: calc(env(safe-area-inset-top, 0px) + max(3dvh, 12px));
+    max-height: calc(
+      100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) -
+        2.25rem
+    );
+    overflow: hidden;
+  }
+
+  .portfolio-root .contact-section {
+    --contact-ui-scale: clamp(0.7, calc(100dvh / 800), 0.82);
+  }
+
+  .portfolio-root .contact-field--message .contact-field__control {
+    min-height: 4.25rem;
+    max-height: 4.75rem;
   }
 
   .portfolio-root .p.p--scrollable.p--skills {
@@ -1569,6 +1615,13 @@
   .portfolio-root .p {
     width: min(480px, 72vw);
     max-height: min(68dvh, 600px);
+  }
+
+  .portfolio-root .p.p--contact {
+    max-height: calc(
+      100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) -
+        max(6vh, 3rem)
+    );
   }
 }
 
