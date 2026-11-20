@@ -120,8 +120,107 @@ export function mountPortfolioScene(
 
   renderer.setPixelRatio(pixelRatioCap());
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(PAL[0][1]);
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 300);
+
+  // ---------- Nebula background ----------
+  renderer.setClearColor(0x02051b, 1);
+  const bgMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uAspect: { value: 1 },
+      uScroll: { value: 0 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main(){
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.9999, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      precision highp float;
+      varying vec2 vUv;
+      uniform float uTime;
+      uniform float uAspect;
+      uniform float uScroll;
+
+      float hash(vec2 p){
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+      float noise(vec2 p){
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+      }
+      float fbm(vec2 p){
+        float s = 0.0, a = 0.5;
+        for(int i = 0; i < 5; i++){
+          s += noise(p) * a;
+          p = p * 2.03 + 17.0;
+          a *= 0.5;
+        }
+        return s;
+      }
+
+      void main(){
+        vec2 uv = vUv;
+        vec2 p = vec2(uv.x * uAspect, uv.y);
+        vec2 q = p * 3.0 + vec2(uScroll * 0.12, uTime * 0.004);
+
+        // domain warp -> cloud-like shapes
+        vec2 w = vec2(fbm(q + 1.7), fbm(q + 8.3));
+        float n = fbm(q + 2.2 * w);
+        float ridge = pow(1.0 - abs(2.0 * fbm(q * 1.6 + w * 1.5) - 1.0), 3.0);
+
+        // base: #02051B -> #050B2E
+        vec3 base = mix(vec3(0.008, 0.020, 0.106), vec3(0.020, 0.043, 0.180),
+                        smoothstep(0.0, 1.0, uv.y * 0.6 + n * 0.3));
+        vec3 col = base;
+
+        // purple: left edge + bottom-left corner
+        float left = smoothstep(0.42, 0.0, uv.x);
+        float bl   = smoothstep(0.75, 0.0, distance(uv, vec2(0.0, 0.0)));
+        float pmask = clamp(left * 0.9 + bl * 0.8, 0.0, 1.0);
+        vec3 violet  = vec3(0.16, 0.08, 0.78);
+        vec3 purple  = vec3(0.58, 0.10, 0.95);
+        vec3 magenta = vec3(0.85, 0.20, 1.00);
+        vec3 pcol = mix(violet, purple, smoothstep(0.2, 0.8, n));
+        pcol = mix(pcol, magenta, pmask * ridge * 0.6);
+        col += pcol * pmask * (0.18 + 0.75 * n) * 0.9;
+        col += magenta * pmask * pmask * ridge * 0.55;
+
+        // teal / emerald: top-right corner + right edge
+        float tr = smoothstep(0.70, 0.0, distance(uv, vec2(1.0, 1.0)));
+        float re = smoothstep(0.62, 1.0, uv.x) * 0.45;
+        float tmask = clamp(tr + re * smoothstep(0.2, 1.0, uv.y), 0.0, 1.0);
+        vec3 teal    = vec3(0.03, 0.42, 0.52);
+        vec3 emerald = vec3(0.10, 0.95, 0.58);
+        vec3 tcol = mix(teal, emerald, smoothstep(0.35, 0.9, n + ridge * 0.4));
+        col += tcol * tmask * (0.15 + 0.8 * n) * 0.9;
+        col += emerald * tmask * tmask * ridge * 0.6;
+
+        // blue cosmic dust
+        float dust = smoothstep(0.45, 0.85, fbm(q * 0.55 + 5.0));
+        float edge = clamp(pmask + tmask, 0.0, 1.0);
+        col += vec3(0.04, 0.14, 0.48) * dust * (0.05 + 0.25 * edge);
+
+        // keep the center dark
+        float center = smoothstep(0.0, 0.55, distance(uv, vec2(0.5, 0.5)));
+        col = mix(base, col, 0.35 + 0.65 * center);
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const bgQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat);
+  bgQuad.frustumCulled = false;
+  bgQuad.renderOrder = -1000;
+  scene.add(bgQuad);
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.65));
   const sun = new THREE.DirectionalLight(0xffffff, 0.9);
@@ -182,8 +281,16 @@ export function mountPortfolioScene(
       w = zf * zf * (3 - 2 * zf),
       l = (a: number, b: number, t: number) => a + (b - a) * t;
     return l(
-      l(l(hs(xi, yi, zi), hs(xi + 1, yi, zi), u), l(hs(xi, yi + 1, zi), hs(xi + 1, yi + 1, zi), u), v),
-      l(l(hs(xi, yi, zi + 1), hs(xi + 1, yi, zi + 1), u), l(hs(xi, yi + 1, zi + 1), hs(xi + 1, yi + 1, zi + 1), u), v),
+      l(
+        l(hs(xi, yi, zi), hs(xi + 1, yi, zi), u),
+        l(hs(xi, yi + 1, zi), hs(xi + 1, yi + 1, zi), u),
+        v,
+      ),
+      l(
+        l(hs(xi, yi, zi + 1), hs(xi + 1, yi, zi + 1), u),
+        l(hs(xi, yi + 1, zi + 1), hs(xi + 1, yi + 1, zi + 1), u),
+        v,
+      ),
       w,
     );
   }
@@ -265,7 +372,15 @@ export function mountPortfolioScene(
   for (let i = 0; i < 0; i++) {
     const d = randDir(),
       r = 1 + rnd() * 2.4;
-    const g = new THREE.SphereGeometry(R * 1.004, 24, 5, 0, Math.PI * 2, 0, r / R);
+    const g = new THREE.SphereGeometry(
+      R * 1.004,
+      24,
+      5,
+      0,
+      Math.PI * 2,
+      0,
+      r / R,
+    );
     g.scale(1, 1, 0.6 + rnd() * 0.8);
     const m = new THREE.Mesh(g, i % 3 ? dark : light);
     m.quaternion.setFromUnitVectors(UP, d);
@@ -273,18 +388,25 @@ export function mountPortfolioScene(
   }
   function addProp(kind: string) {
     let d = randDir();
-    while (Math.abs(d.z) * R < 2.6 || land(d) < 0.55 || land(d) > 0.72) d = randDir();
+    while (Math.abs(d.z) * R < 2.6 || land(d) < 0.55 || land(d) > 0.72)
+      d = randDir();
     const g = new THREE.Group();
     if (kind === "tree") {
       const t = M(new THREE.CylinderGeometry(0.12, 0.17, 1, 8), 0x8a5a3c);
       t.position.y = 0.5;
-      const c = M(new THREE.SphereGeometry(0.62, 16, 12), pick([0xff7eb6, 0x7ee8b4, 0xffd86b, 0xb18cff]));
+      const c = M(
+        new THREE.SphereGeometry(0.62, 16, 12),
+        pick([0xff7eb6, 0x7ee8b4, 0xffd86b, 0xb18cff]),
+      );
       c.position.y = 1.4;
       g.add(t, c);
     } else if (kind === "mush") {
       const s = M(new THREE.CylinderGeometry(0.15, 0.2, 0.5, 10), 0xfff1d6);
       s.position.y = 0.25;
-      const c = M(new THREE.SphereGeometry(0.5, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), 0xff4d5e);
+      const c = M(
+        new THREE.SphereGeometry(0.5, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+        0xff4d5e,
+      );
       c.position.y = 0.5;
       c.material.side = THREE.DoubleSide;
       g.add(s, c);
@@ -294,7 +416,11 @@ export function mountPortfolioScene(
           new THREE.MeshBasicMaterial({ color: 0xffffff }),
         );
         const a = k * 2.1;
-        dt.position.set(Math.cos(a) * 0.27, 0.78 - k * 0.04, Math.sin(a) * 0.27);
+        dt.position.set(
+          Math.cos(a) * 0.27,
+          0.78 - k * 0.04,
+          Math.sin(a) * 0.27,
+        );
         g.add(dt);
       }
     } else if (kind === "crystal") {
@@ -327,11 +453,21 @@ export function mountPortfolioScene(
     g.scale.setScalar(0.9 + rnd() * 0.9);
     planet.add(g);
   }
-  (["tree", "tree", "tree", "mush", "mush", "crystal", "rock", "flower", "flower"] as const).forEach(
-    (k) => {
-      for (let i = 0; i < 8; i++) addProp(k);
-    },
-  );
+  (
+    [
+      "tree",
+      "tree",
+      "tree",
+      "mush",
+      "mush",
+      "crystal",
+      "rock",
+      "flower",
+      "flower",
+    ] as const
+  ).forEach((k) => {
+    for (let i = 0; i < 8; i++) addProp(k);
+  });
   const cloudG = new THREE.Group();
   cloudG.position.copy(planet.position);
   scene.add(cloudG);
@@ -347,7 +483,10 @@ export function mountPortfolioScene(
     const g = new THREE.Group(),
       n = 3 + Math.floor(rnd() * 3);
     for (let k = 0; k < n; k++) {
-      const s = new THREE.Mesh(new THREE.SphereGeometry(0.5 + rnd() * 0.5, 12, 10), cmat);
+      const s = new THREE.Mesh(
+        new THREE.SphereGeometry(0.5 + rnd() * 0.5, 12, 10),
+        cmat,
+      );
       s.position.set((k - n / 2) * 0.7, rnd() * 0.3, (rnd() - 0.5) * 0.8);
       s.scale.y = 0.75;
       g.add(s);
@@ -387,21 +526,6 @@ export function mountPortfolioScene(
   );
   rimM.position.copy(planet.position);
   scene.add(rimM);
-  const sky = new THREE.Mesh(
-    new THREE.SphereGeometry(150, 32, 24),
-    new THREE.ShaderMaterial({
-      vertexShader:
-        "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader:
-        "varying vec3 p;void main(){vec3 d=normalize(p);float a=exp(-pow(distance(d,normalize(vec3(.55,.35,-.75)))*2.6,2.));float b=exp(-pow(distance(d,normalize(vec3(-.6,-.35,-.7)))*2.2,2.));gl_FragColor=vec4(vec3(.05,.55,.38)*a*.55+vec3(.35,.12,.55)*b*.6,1.);}",
-      blending: THREE.AdditiveBlending,
-      side: THREE.BackSide,
-      transparent: true,
-      depthWrite: false,
-    }),
-  );
-  sky.renderOrder = -1;
-  scene.add(sky);
   const bp = new Float32Array(270);
   for (let i = 0; i < 90; i++) {
     const d = randDir().multiplyScalar(80 + rnd() * 40);
@@ -412,7 +536,11 @@ export function mountPortfolioScene(
   scene.add(
     new THREE.Points(
       bgm,
-      new THREE.PointsMaterial({ color: 0xcfeeff, size: 3.5, sizeAttenuation: false }),
+      new THREE.PointsMaterial({
+        color: 0xcfeeff,
+        size: 3.5,
+        sizeAttenuation: false,
+      }),
     ),
   );
 
@@ -439,7 +567,11 @@ export function mountPortfolioScene(
     par.add(m);
     return m;
   }
-  part(new THREE.SphereGeometry(0.62, 24, 18), W, 0, 1.5, 0).scale.set(0.95, 1.1, 0.95);
+  part(new THREE.SphereGeometry(0.62, 24, 18), W, 0, 1.5, 0).scale.set(
+    0.95,
+    1.1,
+    0.95,
+  );
   part(new THREE.SphereGeometry(0.7, 28, 22), W, 0.05, 2.45, 0);
   const vz = part(new THREE.SphereGeometry(0.5, 24, 18), V, 0.42, 2.45, 0);
   vz.scale.set(0.7, 0.85, 1.1);
@@ -448,10 +580,22 @@ export function mountPortfolioScene(
     specular: 0x9fd0ff,
     shininess: 140,
   });
-  const hl = (r: number, sx: number, sy: number, x: number, y: number, z: number, o: number) => {
+  const hl = (
+    r: number,
+    sx: number,
+    sy: number,
+    x: number,
+    y: number,
+    z: number,
+    o: number,
+  ) => {
     const s = new THREE.Mesh(
       new THREE.SphereGeometry(r, 10, 8),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: o }),
+      new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: o,
+      }),
     );
     s.scale.set(sx, sy, 1);
     s.position.set(x, y, z);
@@ -471,7 +615,15 @@ export function mountPortfolioScene(
   B.add(cl);
   part(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 6), G, -0.15, 3.2, 0);
   part(new THREE.SphereGeometry(0.09, 10, 8), 0xff3b5c, -0.15, 3.5, 0);
-  function ring(Rr: number, tube: number, col: number, x: number, y: number, z: number, par: THREE.Object3D = B) {
+  function ring(
+    Rr: number,
+    tube: number,
+    col: number,
+    x: number,
+    y: number,
+    z: number,
+    par: THREE.Object3D = B,
+  ) {
     const m = M(new THREE.TorusGeometry(Rr, tube, 10, 28), col, 1.12);
     m.rotation.x = Math.PI / 2;
     m.position.set(x, y, z);
@@ -496,9 +648,27 @@ export function mountPortfolioScene(
     B.add(b);
   });
   [-1, 1].forEach((s) => {
-    part(new THREE.CylinderGeometry(0.17, 0.17, 0.85, 14), 0xdfe4f5, -0.92, 1.5, s * 0.24);
-    part(new THREE.SphereGeometry(0.17, 12, 8), O, -0.92, 1.95, s * 0.24).scale.y = 0.5;
-    const e = part(new THREE.CylinderGeometry(0.13, 0.13, 0.14, 12), G, 0.05, 2.45, s * 0.72);
+    part(
+      new THREE.CylinderGeometry(0.17, 0.17, 0.85, 14),
+      0xdfe4f5,
+      -0.92,
+      1.5,
+      s * 0.24,
+    );
+    part(
+      new THREE.SphereGeometry(0.17, 12, 8),
+      O,
+      -0.92,
+      1.95,
+      s * 0.24,
+    ).scale.y = 0.5;
+    const e = part(
+      new THREE.CylinderGeometry(0.13, 0.13, 0.14, 12),
+      G,
+      0.05,
+      2.45,
+      s * 0.72,
+    );
     e.rotation.x = Math.PI / 2;
   });
   const limbs: LimbGroup[] = [];
@@ -515,14 +685,32 @@ export function mountPortfolioScene(
     leg.position.set(0, 0.9, s * 0.28);
     B.add(leg);
     part(new THREE.CylinderGeometry(0.2, 0.2, 0.65, 12), W, 0, -0.33, 0, leg);
-    part(new THREE.SphereGeometry(0.26, 14, 10), O, 0.1, -0.7, 0, leg).scale.set(1.3, 0.7, 1);
-    part(new THREE.SphereGeometry(0.18, 10, 8), G, 0.15, -0.33, 0, leg).scale.set(0.6, 1, 1);
+    part(
+      new THREE.SphereGeometry(0.26, 14, 10),
+      O,
+      0.1,
+      -0.7,
+      0,
+      leg,
+    ).scale.set(1.3, 0.7, 1);
+    part(
+      new THREE.SphereGeometry(0.18, 10, 8),
+      G,
+      0.15,
+      -0.33,
+      0,
+      leg,
+    ).scale.set(0.6, 1, 1);
     part(new THREE.BoxGeometry(0.6, 0.1, 0.42), 0x3a3f5c, 0.12, -0.86, 0, leg);
     limbs.push({ arm, leg, s });
   });
   const shadow = new THREE.Mesh(
     new THREE.CircleGeometry(0.8, 20),
-    new THREE.MeshBasicMaterial({ color: 0x10082e, transparent: true, opacity: 0.3 }),
+    new THREE.MeshBasicMaterial({
+      color: 0x10082e,
+      transparent: true,
+      opacity: 0.3,
+    }),
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.03;
@@ -538,7 +726,11 @@ export function mountPortfolioScene(
   sg.setAttribute("position", new THREE.BufferAttribute(sp, 3));
   const stars = new THREE.Points(
     sg,
-    new THREE.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false }),
+    new THREE.PointsMaterial({
+      color: 0xffffff,
+      size: 2,
+      sizeAttenuation: false,
+    }),
   );
   scene.add(stars);
   const moons = (
@@ -570,6 +762,7 @@ export function mountPortfolioScene(
   function updateCamera(w: number, h: number) {
     asp = w / h;
     camera.aspect = asp;
+    bgMat.uniforms.uAspect.value = asp;
     const landscapePhone = asp > 1.12 && h <= 520;
     const portraitPhone = asp < 0.78;
 
@@ -624,8 +817,7 @@ export function mountPortfolioScene(
 
   const cA = new THREE.Color(),
     cB = new THREE.Color(),
-    pc = new THREE.Color(),
-    sk = new THREE.Color();
+    pc = new THREE.Color();
   function palette(p: number, k: 0 | 1, out: THREE.Color) {
     const i = Math.min(N - 2, Math.floor(p)),
       f = p - i,
@@ -651,7 +843,11 @@ export function mountPortfolioScene(
     g.position.set(0.1, 0.08, s * 0.28);
     const o = new THREE.Mesh(
       new THREE.ConeGeometry(0.2, 1.5, 12),
-      new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.9 }),
+      new THREE.MeshBasicMaterial({
+        color: 0xff7a1a,
+        transparent: true,
+        opacity: 0.9,
+      }),
     );
     o.rotation.x = Math.PI;
     o.position.y = -0.75;
@@ -669,7 +865,11 @@ export function mountPortfolioScene(
   scene.add(pl);
   const parts: THREE.Mesh[] = [],
     pm = new THREE.MeshBasicMaterial({ color: 0xffa03a }),
-    dm = new THREE.MeshBasicMaterial({ color: 0xd9c9a8, transparent: true, opacity: 0.6 });
+    dm = new THREE.MeshBasicMaterial({
+      color: 0xd9c9a8,
+      transparent: true,
+      opacity: 0.6,
+    });
   for (let i = 0; i < 70; i++) {
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 5), pm);
     m.visible = false;
@@ -725,16 +925,18 @@ export function mountPortfolioScene(
     palette(cur, 0, pc);
     dark.color.copy(pc).multiplyScalar(0.78);
     light.color.copy(pc).multiplyScalar(1.15);
-    palette(cur, 1, sk);
-    if (scene.background instanceof THREE.Color) {
-      scene.background.copy(sk);
-    } else {
-      scene.background = sk.clone();
-    }
-    const root = document.querySelector(".portfolio-root") as HTMLElement | null;
-    const bgHex = "#" + sk.getHexString();
+    bgMat.uniforms.uTime.value = t;
+    bgMat.uniforms.uScroll.value = cur;
+    const root = document.querySelector(
+      ".portfolio-root",
+    ) as HTMLElement | null;
+    const bgHex = "#050b2e";
     const accentHex =
-      "#" + pc.clone().lerp(new THREE.Color(1, 1, 1), 0.25).getHexString();
+      "#" +
+      pc
+        .clone()
+        .lerp(new THREE.Color(1, 1, 1), 0.25)
+        .getHexString();
     if (root) {
       root.style.setProperty("--portfolio-bg", bgHex);
       root.style.setProperty("--portfolio-accent", accentHex);
@@ -744,7 +946,8 @@ export function mountPortfolioScene(
       off = 18 * Math.pow(1 - k, 3),
       fl = k < 1 ? 1 : Math.max(0, 1 - (it - 3.2) / 0.5),
       pose = k < 1 ? 1 : Math.max(0, 1 - (it - 3.2) / 0.9),
-      gate = Math.min(1, Math.max(0, (it - 3.4) / 0.9)) * (contentReady ? 1 : 0),
+      gate =
+        Math.min(1, Math.max(0, (it - 3.4) / 0.9)) * (contentReady ? 1 : 0),
       dt = Math.min(0.05, t - lp);
     lp = t;
     if (it > 3.4 && !unlocked && contentReady) {
@@ -758,16 +961,31 @@ export function mountPortfolioScene(
     const sw = Math.sin(phase);
     const wt = it - 3.4,
       w =
-        (wt < 0 ? 0 : wt < 0.4 ? wt / 0.4 : wt < 2.6 ? 1 : wt < 3 ? 1 - (wt - 2.6) / 0.4 : 0) * (1 - amp);
+        (wt < 0
+          ? 0
+          : wt < 0.4
+            ? wt / 0.4
+            : wt < 2.6
+              ? 1
+              : wt < 3
+                ? 1 - (wt - 2.6) / 0.4
+                : 0) *
+        (1 - amp);
     limbs.forEach((l) => {
       l.leg.rotation.z = sw * 0.55 * amp * l.s + 0.2 * pose * l.s;
-      l.arm.rotation.z = -sw * 0.45 * amp * l.s + Math.sin(t * 2) * 0.04 * (1 - amp);
+      l.arm.rotation.z =
+        -sw * 0.45 * amp * l.s + Math.sin(t * 2) * 0.04 * (1 - amp);
       l.arm.rotation.x =
-        -l.s * 0.7 * pose * (1 - w) - (l.s > 0 ? (2.5 + Math.sin(t * 10) * 0.5) * w : 0);
+        -l.s * 0.7 * pose * (1 - w) -
+        (l.s > 0 ? (2.5 + Math.sin(t * 10) * 0.5) * w : 0);
     });
-    B.position.y = Math.abs(sw) * 0.1 * amp + Math.sin(t * 2) * 0.025 * (1 - amp);
+    B.position.y =
+      Math.abs(sw) * 0.1 * amp + Math.sin(t * 2) * 0.025 * (1 - amp);
     B.rotation.z = -0.1 * amp;
-    B.scale.y = it > 3.2 && it < 3.5 ? 1 - 0.1 * Math.sin((Math.PI * (it - 3.2)) / 0.3) : 1;
+    B.scale.y =
+      it > 3.2 && it < 3.5
+        ? 1 - 0.1 * Math.sin((Math.PI * (it - 3.2)) / 0.3)
+        : 1;
     flames.forEach((f, i) => {
       f.visible = fl > 0.02;
       f.scale.set(1, fl * (1 + 0.25 * Math.sin(t * 40 + i * 2)), 1);
@@ -777,8 +995,16 @@ export function mountPortfolioScene(
     if (fl > 0.05)
       for (let q = 0; q < 2; q++)
         emit(
-          new THREE.Vector3(A.position.x + (rnd() - 0.5) * 0.5, A.position.y - 0.9, (rnd() - 0.5) * 0.5),
-          new THREE.Vector3((rnd() - 0.5) * 1.6, -3 - rnd() * 2, (rnd() - 0.5) * 1.6),
+          new THREE.Vector3(
+            A.position.x + (rnd() - 0.5) * 0.5,
+            A.position.y - 0.9,
+            (rnd() - 0.5) * 0.5,
+          ),
+          new THREE.Vector3(
+            (rnd() - 0.5) * 1.6,
+            -3 - rnd() * 2,
+            (rnd() - 0.5) * 1.6,
+          ),
           0.6,
           pm,
           1,
@@ -789,7 +1015,11 @@ export function mountPortfolioScene(
         const a = rnd() * 6.28;
         emit(
           new THREE.Vector3(A.position.x, A.position.y + 0.2, 0),
-          new THREE.Vector3(Math.cos(a) * 2.6, 0.5 + rnd() * 0.8, Math.sin(a) * 1.5),
+          new THREE.Vector3(
+            Math.cos(a) * 2.6,
+            0.5 + rnd() * 0.8,
+            Math.sin(a) * 1.5,
+          ),
           0.9 + rnd() * 0.5,
           dm,
           1.4 + rnd(),
