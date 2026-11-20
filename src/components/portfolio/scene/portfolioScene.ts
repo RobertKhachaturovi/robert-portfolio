@@ -47,6 +47,20 @@ export function mountPortfolioScene(
 ): () => void {
   const { canvas, spacer, panels, dots, dotsNav, getContentReady } = options;
 
+  const portfolioRoot = document.querySelector(
+    ".portfolio-root",
+  ) as HTMLElement | null;
+  if (portfolioRoot) {
+    portfolioRoot.style.setProperty("--portfolio-bg", "#050b2e");
+  }
+  let lastAccentHex = "";
+  let lastActiveDot = -1;
+  let lastDotsNavOpacity = -1;
+  const panelUiState = new WeakMap<
+    HTMLElement,
+    { opacity: number; translateX: number; events: boolean; visible: boolean }
+  >();
+
   const N = PORTFOLIO_SECTION_COUNT;
   const PAL = PORTFOLIO_PALETTE;
 
@@ -927,19 +941,15 @@ export function mountPortfolioScene(
     light.color.copy(pc).multiplyScalar(1.15);
     bgMat.uniforms.uTime.value = t;
     bgMat.uniforms.uScroll.value = cur;
-    const root = document.querySelector(
-      ".portfolio-root",
-    ) as HTMLElement | null;
-    const bgHex = "#050b2e";
     const accentHex =
       "#" +
       pc
         .clone()
         .lerp(new THREE.Color(1, 1, 1), 0.25)
         .getHexString();
-    if (root) {
-      root.style.setProperty("--portfolio-bg", bgHex);
-      root.style.setProperty("--portfolio-accent", accentHex);
+    if (portfolioRoot && accentHex !== lastAccentHex) {
+      lastAccentHex = accentHex;
+      portfolioRoot.style.setProperty("--portfolio-accent", accentHex);
     }
 
     const k = Math.min(1, it / 3.2),
@@ -1049,15 +1059,45 @@ export function mountPortfolioScene(
     });
 
     panels.forEach((p, i) => {
-      const d = i - cur,
-        op = Math.max(0, 1 - Math.abs(d) * 1.8) * gate;
+      const d = i - cur;
+      const op = Math.max(0, 1 - Math.abs(d) * 1.8) * gate;
+      const translateX = d * 16;
+      const opKey = Math.round(op * 120) / 120;
+      const txKey = Math.round(translateX * 8) / 8;
+      const events = op > 0.6;
+      const visible = op > 0.01;
+      const prev = panelUiState.get(p);
+      if (
+        prev &&
+        prev.opacity === opKey &&
+        prev.translateX === txKey &&
+        prev.events === events &&
+        prev.visible === visible
+      ) {
+        return;
+      }
+      panelUiState.set(p, {
+        opacity: opKey,
+        translateX: txKey,
+        events,
+        visible,
+      });
       p.style.opacity = String(op);
-      p.style.transform = `translateX(${d * 16}vw)`;
-      p.style.pointerEvents = op > 0.6 ? "auto" : "none";
-      p.style.visibility = op > 0.01 ? "visible" : "hidden";
+      p.style.transform = `translateX(${translateX}vw)`;
+      p.style.pointerEvents = events ? "auto" : "none";
+      p.style.visibility = visible ? "visible" : "hidden";
     });
-    dots.forEach((b, i) => b.classList.toggle("on", Math.round(cur) === i));
-    dotsNav.style.opacity = String(gate);
+
+    const activeDot = Math.round(cur);
+    if (activeDot !== lastActiveDot) {
+      lastActiveDot = activeDot;
+      dots.forEach((b, i) => b.classList.toggle("on", activeDot === i));
+    }
+
+    if (gate !== lastDotsNavOpacity) {
+      lastDotsNavOpacity = gate;
+      dotsNav.style.opacity = String(gate);
+    }
 
     renderer.render(scene, camera);
     rafId = requestAnimationFrame(frame);

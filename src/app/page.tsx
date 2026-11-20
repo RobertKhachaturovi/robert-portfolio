@@ -11,8 +11,6 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export const instant = false;
-
 export default function HomePage() {
   return (
     <div className={`portfolio-root ${nunitoPortfolio.className}`}>

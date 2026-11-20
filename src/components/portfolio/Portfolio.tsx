@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Panels } from "@/src/components/portfolio/ui/Panels";
 import { Navigation } from "@/src/components/portfolio/ui/Navigation";
-import { mountPortfolioScene } from "@/src/components/portfolio/scene/renderer";
+import { loadPortfolioScene } from "@/src/components/portfolio/scene/loadPortfolioScene";
 import { PORTFOLIO_LABELS, PORTFOLIO_SECTION_COUNT } from "@/src/lib/portfolio/config";
 import type { PortfolioPageData } from "@/src/lib/portfolio/types";
 
@@ -23,10 +23,12 @@ export function Portfolio({ initialData }: Props) {
   const dotRefs = useRef<(HTMLButtonElement | null)[]>(
     Array.from({ length: PORTFOLIO_SECTION_COUNT }, () => null),
   );
-  const contentReadyRef = useRef(true);
   const [loadError] = useState(false);
+  const contentReadyRef = useRef(true);
 
-  contentReadyRef.current = !loadError;
+  useEffect(() => {
+    contentReadyRef.current = !loadError;
+  }, [loadError]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -37,33 +39,62 @@ export function Portfolio({ initialData }: Props) {
       return;
     }
 
-    let dispose: (() => void) | undefined;
+    let disposed = false;
+    let disposeScene: (() => void) | undefined;
     let raf = 0;
+    let idleHandle: number | undefined;
 
-    const tryMount = () => {
+    const mountScene = () => {
       const panels = panelRefs.current.filter(Boolean) as HTMLElement[];
       const dots = dotRefs.current.filter(Boolean) as HTMLButtonElement[];
 
       if (panels.length !== PORTFOLIO_SECTION_COUNT || dots.length !== PORTFOLIO_SECTION_COUNT) {
-        raf = requestAnimationFrame(tryMount);
+        raf = requestAnimationFrame(mountScene);
         return;
       }
 
-      dispose = mountPortfolioScene({
-        canvas,
-        spacer,
-        panels,
-        dots,
-        dotsNav,
-        getContentReady: () => contentReadyRef.current,
+      void loadPortfolioScene().then((mountPortfolioScene) => {
+        if (disposed) {
+          return;
+        }
+        disposeScene = mountPortfolioScene({
+          canvas,
+          spacer,
+          panels,
+          dots,
+          dotsNav,
+          getContentReady: () => contentReadyRef.current,
+        });
       });
     };
 
-    tryMount();
+    const deferSceneForCpu =
+      window.matchMedia("(max-width: 639px)").matches ||
+      (navigator.hardwareConcurrency ?? 8) <= 6;
+
+    const queueSceneLoad = () => {
+      if (deferSceneForCpu && typeof requestIdleCallback !== "undefined") {
+        idleHandle = requestIdleCallback(mountScene, { timeout: 900 });
+        return;
+      }
+      mountScene();
+    };
+
+    raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(queueSceneLoad);
+    });
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(raf);
-      dispose?.();
+      if (idleHandle !== undefined) {
+        if (typeof cancelIdleCallback !== "undefined") {
+          cancelIdleCallback(idleHandle);
+        } else {
+          window.clearTimeout(idleHandle);
+        }
+      }
+      disposeScene?.();
     };
   }, [initialData, loadError]);
 
