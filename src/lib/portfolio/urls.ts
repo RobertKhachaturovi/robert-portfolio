@@ -1,4 +1,3 @@
-const HTTP_RE = /^https?:\/\//i;
 const MAILTO_RE = /^mailto:/i;
 const TEL_RE = /^tel:/i;
 

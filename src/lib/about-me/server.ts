@@ -6,7 +6,8 @@ import type {
   UpdateAboutMeInput,
 } from "@/src/lib/about-me/schemas";
 
-export async function listAboutMeEntries(_query: ListAboutMeQuery) {
+export async function listAboutMeEntries(_query?: ListAboutMeQuery) {
+  void _query;
   return prisma.aboutMe.findMany({
     orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
   });
