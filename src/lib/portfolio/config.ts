@@ -1,7 +1,6 @@
 export const PORTFOLIO_SECTION_COUNT = 5;
 
 export const PORTFOLIO_LABELS = {
-  scrollHint: "Scroll down — the astronaut will walk on",
   heroScrollHint: "Scroll up — the astronaut will walk on",
   aboutHeading: "About me",
   skillsHeading: "Skills",
@@ -28,8 +27,6 @@ export const PORTFOLIO_LABELS = {
   formSending: "Sending…",
   formSuccess: "Thanks! Your message was sent.",
   formError: "Could not send. Please try again later.",
-  retryLoad: "Try again",
-  loadError: "Could not load portfolio content.",
 } as const;
 
 /** Planet accent / sky pairs from reference PAL */

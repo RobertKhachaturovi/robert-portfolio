@@ -71,7 +71,3 @@ export function recordContactMessageAttempt(ipHash: string): void {
   bucket.count += 1;
   buckets.set(ipHash, bucket);
 }
-
-export function resetContactMessageRateLimits(): void {
-  buckets.clear();
-}

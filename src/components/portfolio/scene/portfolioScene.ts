@@ -10,7 +10,6 @@ export interface MountPortfolioSceneOptions {
   panels: HTMLElement[];
   dots: HTMLButtonElement[];
   dotsNav: HTMLElement;
-  getContentReady: () => boolean;
 }
 
 interface LimbGroup {
@@ -45,7 +44,7 @@ function disposeObject3D(root: THREE.Object3D) {
 export function mountPortfolioScene(
   options: MountPortfolioSceneOptions,
 ): () => void {
-  const { canvas, spacer, panels, dots, dotsNav, getContentReady } = options;
+  const { canvas, spacer, panels, dots, dotsNav } = options;
 
   const portfolioRoot = document.querySelector(
     ".portfolio-root",
@@ -911,17 +910,18 @@ export function mountPortfolioScene(
   const clock = new THREE.Clock();
   let rafId = 0;
   let disposed = false;
+  let frameLoopActive = false;
 
   function frame() {
     if (disposed) return;
     if (document.hidden) {
-      rafId = requestAnimationFrame(frame);
+      frameLoopActive = false;
       return;
     }
+    frameLoopActive = true;
     const t = clock.getElapsedTime();
     if (t0 === null) t0 = t;
     const it = t - t0;
-    const contentReady = getContentReady();
     const target = unlocked
       ? Math.min(N - 1, Math.max(0, window.scrollY / sectionHeight()))
       : 0;
@@ -956,11 +956,10 @@ export function mountPortfolioScene(
       off = 18 * Math.pow(1 - k, 3),
       fl = k < 1 ? 1 : Math.max(0, 1 - (it - 3.2) / 0.5),
       pose = k < 1 ? 1 : Math.max(0, 1 - (it - 3.2) / 0.9),
-      gate =
-        Math.min(1, Math.max(0, (it - 3.4) / 0.9)) * (contentReady ? 1 : 0),
+      gate = Math.min(1, Math.max(0, (it - 3.4) / 0.9)),
       dt = Math.min(0.05, t - lp);
     lp = t;
-    if (it > 3.4 && !unlocked && contentReady) {
+    if (it > 3.4 && !unlocked) {
       unlocked = true;
       applyIntroScrollLock(false);
     }
@@ -1102,11 +1101,20 @@ export function mountPortfolioScene(
     renderer.render(scene, camera);
     rafId = requestAnimationFrame(frame);
   }
+  const resumeFrameLoop = () => {
+    if (disposed || document.hidden || frameLoopActive) {
+      return;
+    }
+    rafId = requestAnimationFrame(frame);
+  };
+
   rafId = requestAnimationFrame(frame);
+  document.addEventListener("visibilitychange", resumeFrameLoop);
 
   return () => {
     disposed = true;
     cancelAnimationFrame(rafId);
+    document.removeEventListener("visibilitychange", resumeFrameLoop);
     window.removeEventListener("resize", onViewportChange);
     window.removeEventListener("orientationchange", onViewportChange);
     window.visualViewport?.removeEventListener("resize", onViewportChange);

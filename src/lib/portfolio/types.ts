@@ -65,10 +65,3 @@ export type PortfolioPageData = {
   projects: PortfolioProjectItem[];
   contact: PortfolioContactProfile | null;
 };
-
-export type PortfolioSectionKey =
-  | "hero"
-  | "about"
-  | "skills"
-  | "projects"
-  | "contact";

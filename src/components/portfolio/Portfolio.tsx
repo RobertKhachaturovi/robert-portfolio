@@ -55,7 +55,6 @@ export function Portfolio({ initialData }: Props) {
           panels,
           dots,
           dotsNav,
-          getContentReady: () => true,
         });
       });
     };

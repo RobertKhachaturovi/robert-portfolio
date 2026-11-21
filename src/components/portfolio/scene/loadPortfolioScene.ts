@@ -1,7 +1,14 @@
-export async function loadPortfolioScene() {
-  const mod = await import(
+type MountPortfolioScene = (
+  typeof import("./portfolioScene")
+)["mountPortfolioScene"];
+
+let sceneModulePromise: Promise<MountPortfolioScene> | undefined;
+
+export function loadPortfolioScene(): Promise<MountPortfolioScene> {
+  sceneModulePromise ??= import(
     /* webpackChunkName: "portfolio-scene" */
     "./portfolioScene"
-  );
-  return mod.mountPortfolioScene;
+  ).then((mod) => mod.mountPortfolioScene);
+
+  return sceneModulePromise;
 }
