@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { PORTFOLIO_LABELS } from "@/src/lib/portfolio/config";
 import type { PortfolioContactProfile } from "@/src/lib/portfolio/types";
 import { safeLinkProps } from "@/src/lib/portfolio/urls";
@@ -22,7 +22,7 @@ export function ContactSection({ contact }: Props) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [company, setCompany] = useState("");
+  const honeypotRef = useRef<HTMLInputElement>(null);
   const [formState, setFormState] = useState<FormState>("idle");
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -30,10 +30,17 @@ export function ContactSection({ contact }: Props) {
     setFormState("sending");
 
     try {
+      const honeypotValue = honeypotRef.current?.value ?? "";
+
       const response = await fetch("/api/contact/message", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, message, company }),
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          ...(honeypotValue ? { _hp: honeypotValue } : {}),
+        }),
       });
 
       if (!response.ok) {
@@ -44,7 +51,9 @@ export function ContactSection({ contact }: Props) {
       setName("");
       setEmail("");
       setMessage("");
-      setCompany("");
+      if (honeypotRef.current) {
+        honeypotRef.current.value = "";
+      }
       setFormState("success");
     } catch {
       setFormState("error");
@@ -150,15 +159,15 @@ export function ContactSection({ contact }: Props) {
 
         <form className="contact-form" onSubmit={onSubmit}>
           <div className="hp" aria-hidden="true">
-            <label htmlFor="portfolio-company">Company</label>
             <input
-              id="portfolio-company"
-              name="company"
+              ref={honeypotRef}
               type="text"
+              name="_hp"
               tabIndex={-1}
+              defaultValue=""
               autoComplete="off"
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
+              data-1p-ignore
+              data-lpignore="true"
             />
           </div>
 

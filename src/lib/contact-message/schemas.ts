@@ -8,11 +8,11 @@ export const contactMessageBodySchema = z.object({
     .trim()
     .min(1, "Message is required")
     .max(5000, "Message is too long"),
-  /** Honeypot — must be empty or omitted */
-  company: z.string().optional(),
-}).refine((data) => !data.company || data.company === "", {
+  /** Honeypot — must be empty or omitted (obscure name avoids autofill) */
+  _hp: z.string().optional(),
+}).refine((data) => !data._hp || data._hp === "", {
   message: "Invalid submission",
-  path: ["company"],
+  path: ["_hp"],
 });
 
 export type ContactMessageBody = z.infer<typeof contactMessageBodySchema>;

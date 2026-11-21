@@ -29,7 +29,7 @@ export async function POST(request: Request) {
       throw parsed.error;
     }
 
-    if (parsed.data.company !== undefined && parsed.data.company !== "") {
+    if (parsed.data._hp !== undefined && parsed.data._hp !== "") {
       throw new HttpError(400, "Invalid submission");
     }
 
