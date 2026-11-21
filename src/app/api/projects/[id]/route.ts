@@ -1,14 +1,14 @@
 import { NextRequest } from "next/server";
-import { jsonMessage, jsonSuccess } from "@/src/lib/api-response";
-import { handleRouteError } from "@/src/lib/handle-route-error";
-import { HttpError } from "@/src/lib/http-error";
-import { updateProjectSchema } from "@/src/lib/project/schemas";
-import { getAccessContext, requireAdminMutation } from "@/src/lib/auth/guards";
+import { jsonMessage, jsonSuccess } from "@/lib/api-response";
+import { handleRouteError } from "@/lib/handle-route-error";
+import { HttpError } from "@/lib/http-error";
+import { updateProjectSchema } from "@/lib/project/schemas";
+import { getAccessContext, requireAdminMutation } from "@/lib/auth/guards";
 import {
   deleteProject,
   getProjectById,
   updateProject,
-} from "@/src/lib/project/server";
+} from "@/lib/project/server";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

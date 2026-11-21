@@ -1,8 +1,8 @@
 import { connection } from "next/server";
-import { auth } from "@/src/auth";
-import { isAdminSession } from "@/src/lib/auth/session-policy";
-import { AdminDashboard } from "@/src/app/admin/admin-dashboard";
-import { AdminLogin } from "@/src/app/admin/admin-login";
+import { auth } from "@/auth";
+import { isAdminSession } from "@/lib/auth/session-policy";
+import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import { AdminLogin } from "@/components/admin/AdminLogin";
 
 export async function AdminAuthGate() {
   await connection();

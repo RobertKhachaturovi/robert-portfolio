@@ -1,16 +1,16 @@
-import { jsonSuccess } from "@/src/lib/api-response";
-import { handleRouteError } from "@/src/lib/handle-route-error";
-import { HttpError } from "@/src/lib/http-error";
-import { assertMutationOrigin } from "@/src/lib/auth/origin";
+import { jsonSuccess } from "@/lib/api-response";
+import { handleRouteError } from "@/lib/handle-route-error";
+import { HttpError } from "@/lib/http-error";
+import { assertMutationOrigin } from "@/lib/auth/origin";
 import {
   assertContactMessageRateLimit,
   getClientIp,
   hashClientIp,
   recordContactMessageAttempt,
-} from "@/src/lib/contact-message/rate-limit";
-import { contactMessageBodySchema } from "@/src/lib/contact-message/schemas";
-import { notifyContactInbox } from "@/src/lib/contact-message/notify-inbox";
-import { createContactMessage } from "@/src/lib/contact-message/server";
+} from "@/lib/contact-message/rate-limit";
+import { contactMessageBodySchema } from "@/lib/contact-message/schemas";
+import { notifyContactInbox } from "@/lib/contact-message/notify-inbox";
+import { createContactMessage } from "@/lib/contact-message/server";
 
 export async function POST(request: Request) {
   try {

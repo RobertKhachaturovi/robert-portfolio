@@ -1,13 +1,13 @@
 import type { NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { UserRole } from "@/generated/prisma/enums";
-import { loginBodySchema } from "@/src/lib/auth/schemas";
+import { UserRole } from "@generated/prisma/enums";
+import { loginBodySchema } from "@/lib/auth/schemas";
 import {
   clearLoginFailures,
   recordLoginFailure,
-} from "@/src/lib/auth/rate-limit";
-import { verifyPassword } from "@/src/lib/auth/password";
-import { prisma } from "@/src/lib/prisma";
+} from "@/lib/auth/rate-limit";
+import { verifyPassword } from "@/lib/auth/password";
+import { prisma } from "@/lib/prisma";
 
 const sessionMaxAge = 8 * 60 * 60;
 

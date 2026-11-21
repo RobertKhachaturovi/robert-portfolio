@@ -1,14 +1,14 @@
-import { Prisma } from "@/generated/prisma/client";
-import { prisma } from "@/src/lib/prisma";
-import { HttpError } from "@/src/lib/http-error";
-import { slugify } from "@/src/lib/tech-stack/slug";
-import { resolvePublicIsVisibleFilter } from "@/src/lib/auth/visibility-policy";
-import { resolveCategoryIdForTechStack } from "@/src/lib/skill-category/server";
+import { Prisma } from "@generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { HttpError } from "@/lib/http-error";
+import { slugify } from "@/lib/tech-stack/slug";
+import { resolvePublicIsVisibleFilter } from "@/lib/auth/visibility-policy";
+import { resolveCategoryIdForTechStack } from "@/lib/skill-category/server";
 import type {
   CreateTechStackInput,
   ListTechStackQuery,
   UpdateTechStackInput,
-} from "@/src/lib/tech-stack/schemas";
+} from "@/lib/tech-stack/schemas";
 
 const techStackInclude = {
   category: {

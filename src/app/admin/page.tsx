@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { AdminAuthGate } from "@/src/app/admin/admin-auth-gate";
-import { AdminPageFallback } from "@/src/app/admin/admin-page-fallback";
+import { AdminAuthGate } from "@/components/admin/AdminAuthGate";
+import { AdminPageFallback } from "@/components/admin/AdminPageFallback";
 
 export default function AdminPage() {
   return (

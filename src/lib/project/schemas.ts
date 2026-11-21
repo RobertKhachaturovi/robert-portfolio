@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ProjectStatus } from "@/generated/prisma/enums";
+import { ProjectStatus } from "@generated/prisma/enums";
 
 const projectStatusValues = Object.values(ProjectStatus) as [
   ProjectStatus,

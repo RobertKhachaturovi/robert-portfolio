@@ -1,16 +1,16 @@
 import { NextRequest } from "next/server";
-import { jsonSuccess } from "@/src/lib/api-response";
-import { handleRouteError } from "@/src/lib/handle-route-error";
-import { HttpError } from "@/src/lib/http-error";
+import { jsonSuccess } from "@/lib/api-response";
+import { handleRouteError } from "@/lib/handle-route-error";
+import { HttpError } from "@/lib/http-error";
 import {
   createSkillCategorySchema,
   listSkillCategoryQuerySchema,
-} from "@/src/lib/skill-category/schemas";
-import { getAccessContext, requireAdminMutation } from "@/src/lib/auth/guards";
+} from "@/lib/skill-category/schemas";
+import { getAccessContext, requireAdminMutation } from "@/lib/auth/guards";
 import {
   createSkillCategory,
   listSkillCategories,
-} from "@/src/lib/skill-category/server";
+} from "@/lib/skill-category/server";
 
 export async function GET(request: NextRequest) {
   try {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SkillLevel } from "@/generated/prisma/enums";
+import { SkillLevel } from "@generated/prisma/enums";
 
 const skillLevelValues = Object.values(SkillLevel) as [
   SkillLevel,

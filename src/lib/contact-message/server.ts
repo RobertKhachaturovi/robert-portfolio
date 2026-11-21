@@ -1,5 +1,5 @@
-import { prisma } from "@/src/lib/prisma";
-import type { ContactMessageBody } from "@/src/lib/contact-message/schemas";
+import { prisma } from "@/lib/prisma";
+import type { ContactMessageBody } from "@/lib/contact-message/schemas";
 
 export async function createContactMessage(
   input: ContactMessageBody,

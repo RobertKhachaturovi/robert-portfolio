@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Panels } from "@/src/components/portfolio/ui/Panels";
-import { Navigation } from "@/src/components/portfolio/ui/Navigation";
-import { loadPortfolioScene } from "@/src/components/portfolio/scene/loadPortfolioScene";
-import { PORTFOLIO_SECTION_COUNT } from "@/src/lib/portfolio/config";
-import type { PortfolioPageData } from "@/src/lib/portfolio/types";
+import { Panels } from "@/components/portfolio/ui/Panels";
+import { Navigation } from "@/components/portfolio/ui/Navigation";
+import { loadPortfolioScene } from "@/components/portfolio/scene/loadPortfolioScene";
+import { PORTFOLIO_SECTION_COUNT } from "@/lib/portfolio/config";
+import type { PortfolioPageData } from "@/lib/portfolio/types";
 
 type Props = {
   initialData: PortfolioPageData;

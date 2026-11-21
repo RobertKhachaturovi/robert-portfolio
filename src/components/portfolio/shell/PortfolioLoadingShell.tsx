@@ -1,6 +1,6 @@
 "use client";
 
-import { nunitoPortfolio } from "@/src/lib/portfolio/font";
+import { nunitoPortfolio } from "@/lib/portfolio/font";
 
 export function PortfolioLoadingShell() {
   return (

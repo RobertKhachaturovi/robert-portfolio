@@ -2,10 +2,10 @@ import "dotenv/config";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { NextRequest } from "next/server";
-import { POST as createTechStack } from "@/src/app/api/tech-stack/route";
-import { POST as login } from "@/src/app/api/auth/login/route";
-import { HttpError } from "@/src/lib/http-error";
-import { requireAdminMutation } from "@/src/lib/auth/guards";
+import { POST as createTechStack } from "@/app/api/tech-stack/route";
+import { POST as login } from "@/app/api/auth/login/route";
+import { HttpError } from "@/lib/http-error";
+import { requireAdminMutation } from "@/lib/auth/guards";
 
 describe("security-critical API routes", () => {
   it("rejects mutations when Origin does not match Host", async () => {

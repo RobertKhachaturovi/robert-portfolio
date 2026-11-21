@@ -1,11 +1,11 @@
 import { AuthError } from "next-auth";
-import { signIn } from "@/src/auth";
-import { jsonSuccess } from "@/src/lib/api-response";
-import { handleRouteError } from "@/src/lib/handle-route-error";
-import { HttpError } from "@/src/lib/http-error";
-import { assertMutationOrigin } from "@/src/lib/auth/origin";
-import { assertLoginRateLimit } from "@/src/lib/auth/rate-limit";
-import { loginBodySchema } from "@/src/lib/auth/schemas";
+import { signIn } from "@/auth";
+import { jsonSuccess } from "@/lib/api-response";
+import { handleRouteError } from "@/lib/handle-route-error";
+import { HttpError } from "@/lib/http-error";
+import { assertMutationOrigin } from "@/lib/auth/origin";
+import { assertLoginRateLimit } from "@/lib/auth/rate-limit";
+import { loginBodySchema } from "@/lib/auth/schemas";
 
 export async function POST(request: Request) {
   try {

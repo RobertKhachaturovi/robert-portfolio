@@ -1,4 +1,4 @@
-import { HttpError } from "@/src/lib/http-error";
+import { HttpError } from "@/lib/http-error";
 
 export function assertMutationOrigin(request: Request): void {
   const method = request.method.toUpperCase();

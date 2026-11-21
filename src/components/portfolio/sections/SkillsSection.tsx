@@ -1,12 +1,12 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { PORTFOLIO_LABELS } from "@/src/lib/portfolio/config";
+import { PORTFOLIO_LABELS } from "@/lib/portfolio/config";
 import type {
   PortfolioSkillsData,
   PortfolioSkillItem,
-} from "@/src/lib/portfolio/types";
-import { safeLinkProps } from "@/src/lib/portfolio/urls";
+} from "@/lib/portfolio/types";
+import { safeLinkProps } from "@/lib/portfolio/urls";
 
 type Props = {
   skills: PortfolioSkillsData;

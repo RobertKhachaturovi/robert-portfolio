@@ -1,9 +1,9 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { PORTFOLIO_LABELS } from "@/src/lib/portfolio/config";
-import type { PortfolioProjectItem } from "@/src/lib/portfolio/types";
-import { safeImageSrc, safeLinkProps } from "@/src/lib/portfolio/urls";
+import { PORTFOLIO_LABELS } from "@/lib/portfolio/config";
+import type { PortfolioProjectItem } from "@/lib/portfolio/types";
+import { safeImageSrc, safeLinkProps } from "@/lib/portfolio/urls";
 
 const INITIAL_VISIBLE = 4;
 

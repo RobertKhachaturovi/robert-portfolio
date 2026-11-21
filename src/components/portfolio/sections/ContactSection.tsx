@@ -1,9 +1,9 @@
 "use client";
 
 import { FormEvent, useRef, useState } from "react";
-import { PORTFOLIO_LABELS } from "@/src/lib/portfolio/config";
-import type { PortfolioContactProfile } from "@/src/lib/portfolio/types";
-import { safeLinkProps } from "@/src/lib/portfolio/urls";
+import { PORTFOLIO_LABELS } from "@/lib/portfolio/config";
+import type { PortfolioContactProfile } from "@/lib/portfolio/types";
+import { safeLinkProps } from "@/lib/portfolio/urls";
 
 type Props = {
   contact: PortfolioContactProfile | null;

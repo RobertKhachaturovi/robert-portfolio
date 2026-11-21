@@ -1,8 +1,8 @@
 "use client";
 
-import { Portfolio } from "@/src/components/portfolio/Portfolio";
-import { nunitoPortfolio } from "@/src/lib/portfolio/font";
-import type { PortfolioPageData } from "@/src/lib/portfolio/types";
+import { Portfolio } from "@/components/portfolio/Portfolio";
+import { nunitoPortfolio } from "@/lib/portfolio/font";
+import type { PortfolioPageData } from "@/lib/portfolio/types";
 
 type Props = {
   initialData: PortfolioPageData;

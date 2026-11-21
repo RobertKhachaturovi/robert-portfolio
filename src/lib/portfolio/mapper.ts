@@ -4,8 +4,8 @@ import type {
   Project,
   SkillCategory,
   TechStack,
-} from "@/generated/prisma/client";
-import { isSafeHttpUrl } from "@/src/lib/portfolio/urls";
+} from "@generated/prisma/client";
+import { isSafeHttpUrl } from "@/lib/portfolio/urls";
 import type {
   PortfolioAbout,
   PortfolioContactProfile,
@@ -13,7 +13,7 @@ import type {
   PortfolioPageData,
   PortfolioProjectItem,
   PortfolioSkillsData,
-} from "@/src/lib/portfolio/types";
+} from "@/lib/portfolio/types";
 
 type TechStackWithCategory = TechStack & {
   category: Pick<

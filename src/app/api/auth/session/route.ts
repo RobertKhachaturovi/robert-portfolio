@@ -1,8 +1,8 @@
 import type { NextAuthRequest } from "next-auth";
-import { auth } from "@/src/auth";
-import { jsonSuccess } from "@/src/lib/api-response";
-import { handleRouteError } from "@/src/lib/handle-route-error";
-import { assertAdminSession } from "@/src/lib/auth/session-policy";
+import { auth } from "@/auth";
+import { jsonSuccess } from "@/lib/api-response";
+import { handleRouteError } from "@/lib/handle-route-error";
+import { assertAdminSession } from "@/lib/auth/session-policy";
 
 export const GET = auth((request: NextAuthRequest) => {
   try {

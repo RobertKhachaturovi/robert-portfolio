@@ -1,9 +1,9 @@
 import type { Viewport } from "next";
 import { Suspense } from "react";
-import { PortfolioLoadingShell } from "@/src/components/portfolio/PortfolioLoadingShell";
-import { PortfolioPageClient } from "@/src/components/portfolio/PortfolioPageClient";
-import { loadPortfolioPageData } from "@/src/lib/portfolio/load";
-import "@/src/styles/portfolio.css";
+import { PortfolioLoadingShell } from "@/components/portfolio/shell/PortfolioLoadingShell";
+import { PortfolioPageClient } from "@/components/portfolio/shell/PortfolioPageClient";
+import { loadPortfolioPageData } from "@/lib/portfolio/load";
+import "@/components/portfolio/portfolio.css";
 
 export const viewport: Viewport = {
   width: "device-width",

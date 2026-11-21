@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { PORTFOLIO_SECTION_COUNT } from "@/src/lib/portfolio/config";
+import { PORTFOLIO_SECTION_COUNT } from "@/lib/portfolio/config";
 
 type Props = {
   dotRefs: RefObject<(HTMLButtonElement | null)[]>;

@@ -2,13 +2,13 @@
 
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
-import type { PortfolioPageData } from "@/src/lib/portfolio/types";
-import { PortfolioLoadingShell } from "@/src/components/portfolio/PortfolioLoadingShell";
-import { loadPortfolioScene } from "@/src/components/portfolio/scene/loadPortfolioScene";
+import type { PortfolioPageData } from "@/lib/portfolio/types";
+import { PortfolioLoadingShell } from "@/components/portfolio/shell/PortfolioLoadingShell";
+import { loadPortfolioScene } from "@/components/portfolio/scene/loadPortfolioScene";
 
 const PortfolioClientRoot = dynamic(
   () =>
-    import("@/src/components/portfolio/PortfolioClientRoot").then(
+    import("@/components/portfolio/shell/PortfolioClientRoot").then(
       (mod) => mod.PortfolioClientRoot,
     ),
   {

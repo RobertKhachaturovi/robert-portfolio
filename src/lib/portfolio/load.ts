@@ -1,10 +1,10 @@
-import { listAboutMeEntries } from "@/src/lib/about-me/server";
-import { listContacts } from "@/src/lib/contact/server";
-import { buildPortfolioPageData } from "@/src/lib/portfolio/mapper";
-import type { PortfolioPageData } from "@/src/lib/portfolio/types";
-import { listProjects } from "@/src/lib/project/server";
-import { listSkillCategories } from "@/src/lib/skill-category/server";
-import { listTechStacks } from "@/src/lib/tech-stack/server";
+import { listAboutMeEntries } from "@/lib/about-me/server";
+import { listContacts } from "@/lib/contact/server";
+import { buildPortfolioPageData } from "@/lib/portfolio/mapper";
+import type { PortfolioPageData } from "@/lib/portfolio/types";
+import { listProjects } from "@/lib/project/server";
+import { listSkillCategories } from "@/lib/skill-category/server";
+import { listTechStacks } from "@/lib/tech-stack/server";
 
 function isDemoPortfolioSlug(slug: string): boolean {
   return slug.startsWith("demo-");

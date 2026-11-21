@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it, beforeEach } from "node:test";
-import { HttpError } from "@/src/lib/http-error";
+import { HttpError } from "@/lib/http-error";
 import {
   assertLoginRateLimit,
   recordLoginFailure,
   resetLoginRateLimits,
-} from "@/src/lib/auth/rate-limit";
+} from "@/lib/auth/rate-limit";
 
 describe("login rate limit", () => {
   beforeEach(() => {

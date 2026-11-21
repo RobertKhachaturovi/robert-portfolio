@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Session } from "next-auth";
-import { HttpError } from "@/src/lib/http-error";
-import { assertAdminSession, isAdminSession } from "@/src/lib/auth/session-policy";
+import { HttpError } from "@/lib/http-error";
+import { assertAdminSession, isAdminSession } from "@/lib/auth/session-policy";
 
 function session(role: Session["user"]["role"]): Session {
   return {

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { HttpError } from "@/src/lib/http-error";
+import { HttpError } from "@/lib/http-error";
 
 type Bucket = {
   count: number;

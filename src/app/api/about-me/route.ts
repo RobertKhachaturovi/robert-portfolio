@@ -1,16 +1,16 @@
 import { NextRequest } from "next/server";
-import { jsonSuccess } from "@/src/lib/api-response";
-import { handleRouteError } from "@/src/lib/handle-route-error";
-import { HttpError } from "@/src/lib/http-error";
+import { jsonSuccess } from "@/lib/api-response";
+import { handleRouteError } from "@/lib/handle-route-error";
+import { HttpError } from "@/lib/http-error";
 import {
   createAboutMeSchema,
   listAboutMeQuerySchema,
-} from "@/src/lib/about-me/schemas";
-import { requireAdminMutation } from "@/src/lib/auth/guards";
+} from "@/lib/about-me/schemas";
+import { requireAdminMutation } from "@/lib/auth/guards";
 import {
   createAboutMe,
   listAboutMeEntries,
-} from "@/src/lib/about-me/server";
+} from "@/lib/about-me/server";
 
 export async function GET(request: NextRequest) {
   try {

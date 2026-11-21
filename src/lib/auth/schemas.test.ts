@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { loginBodySchema } from "@/src/lib/auth/schemas";
+import { loginBodySchema } from "@/lib/auth/schemas";
 
 describe("loginBodySchema", () => {
   it("rejects invalid input", () => {

@@ -1,14 +1,14 @@
 import { NextRequest } from "next/server";
-import { jsonMessage, jsonSuccess } from "@/src/lib/api-response";
-import { handleRouteError } from "@/src/lib/handle-route-error";
-import { HttpError } from "@/src/lib/http-error";
-import { updateSkillCategorySchema } from "@/src/lib/skill-category/schemas";
-import { getAccessContext, requireAdminMutation } from "@/src/lib/auth/guards";
+import { jsonMessage, jsonSuccess } from "@/lib/api-response";
+import { handleRouteError } from "@/lib/handle-route-error";
+import { HttpError } from "@/lib/http-error";
+import { updateSkillCategorySchema } from "@/lib/skill-category/schemas";
+import { getAccessContext, requireAdminMutation } from "@/lib/auth/guards";
 import {
   deleteSkillCategory,
   getSkillCategoryById,
   updateSkillCategory,
-} from "@/src/lib/skill-category/server";
+} from "@/lib/skill-category/server";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

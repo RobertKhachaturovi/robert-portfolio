@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { HttpError } from "@/src/lib/http-error";
-import { assertMutationOrigin } from "@/src/lib/auth/origin";
+import { HttpError } from "@/lib/http-error";
+import { assertMutationOrigin } from "@/lib/auth/origin";
 
 function request(
   init: { method?: string; origin?: string | null; host?: string | null },

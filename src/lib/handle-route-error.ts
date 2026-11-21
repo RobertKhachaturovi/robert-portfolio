@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
-import { Prisma } from "../../generated/prisma/client";
-import { HttpError } from "@/src/lib/http-error";
+import { Prisma } from "@generated/prisma/client";
+import { HttpError } from "@/lib/http-error";
 
 export function handleRouteError(error: unknown): NextResponse {
   if (error instanceof ZodError) {

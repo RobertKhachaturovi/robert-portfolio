@@ -1,13 +1,13 @@
 import { NextRequest } from "next/server";
-import { jsonSuccess } from "@/src/lib/api-response";
-import { handleRouteError } from "@/src/lib/handle-route-error";
-import { HttpError } from "@/src/lib/http-error";
+import { jsonSuccess } from "@/lib/api-response";
+import { handleRouteError } from "@/lib/handle-route-error";
+import { HttpError } from "@/lib/http-error";
 import {
   createProjectSchema,
   listProjectQuerySchema,
-} from "@/src/lib/project/schemas";
-import { getAccessContext, requireAdminMutation } from "@/src/lib/auth/guards";
-import { createProject, listProjects } from "@/src/lib/project/server";
+} from "@/lib/project/schemas";
+import { getAccessContext, requireAdminMutation } from "@/lib/auth/guards";
+import { createProject, listProjects } from "@/lib/project/server";
 
 export async function GET(request: NextRequest) {
   try {

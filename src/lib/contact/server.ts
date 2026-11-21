@@ -1,12 +1,12 @@
-import { Prisma } from "@/generated/prisma/client";
-import { prisma } from "@/src/lib/prisma";
-import { HttpError } from "@/src/lib/http-error";
-import { resolvePublicIsVisibleFilter } from "@/src/lib/auth/visibility-policy";
+import { Prisma } from "@generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { HttpError } from "@/lib/http-error";
+import { resolvePublicIsVisibleFilter } from "@/lib/auth/visibility-policy";
 import type {
   CreateContactInput,
   ListContactQuery,
   UpdateContactInput,
-} from "@/src/lib/contact/schemas";
+} from "@/lib/contact/schemas";
 
 function buildListWhere(
   query: ListContactQuery,

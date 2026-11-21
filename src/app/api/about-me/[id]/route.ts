@@ -1,14 +1,14 @@
 import { NextRequest } from "next/server";
-import { jsonMessage, jsonSuccess } from "@/src/lib/api-response";
-import { handleRouteError } from "@/src/lib/handle-route-error";
-import { HttpError } from "@/src/lib/http-error";
-import { updateAboutMeSchema } from "@/src/lib/about-me/schemas";
-import { requireAdminMutation } from "@/src/lib/auth/guards";
+import { jsonMessage, jsonSuccess } from "@/lib/api-response";
+import { handleRouteError } from "@/lib/handle-route-error";
+import { HttpError } from "@/lib/http-error";
+import { updateAboutMeSchema } from "@/lib/about-me/schemas";
+import { requireAdminMutation } from "@/lib/auth/guards";
 import {
   deleteAboutMe,
   getAboutMeById,
   updateAboutMe,
-} from "@/src/lib/about-me/server";
+} from "@/lib/about-me/server";
 
 type RouteContext = {
   params: Promise<{ id: string }>;

@@ -1,10 +1,10 @@
-import { prisma } from "@/src/lib/prisma";
-import { HttpError } from "@/src/lib/http-error";
+import { prisma } from "@/lib/prisma";
+import { HttpError } from "@/lib/http-error";
 import type {
   CreateAboutMeInput,
   ListAboutMeQuery,
   UpdateAboutMeInput,
-} from "@/src/lib/about-me/schemas";
+} from "@/lib/about-me/schemas";
 
 export async function listAboutMeEntries(_query?: ListAboutMeQuery) {
   void _query;

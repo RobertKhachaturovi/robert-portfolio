@@ -2,13 +2,13 @@
 
 import dynamic from "next/dynamic";
 import type { RefObject } from "react";
-import { AboutSection } from "@/src/components/portfolio/sections/AboutSection";
-import { HeroSection } from "@/src/components/portfolio/sections/HeroSection";
-import type { PortfolioPageData } from "@/src/lib/portfolio/types";
+import { AboutSection } from "@/components/portfolio/sections/AboutSection";
+import { HeroSection } from "@/components/portfolio/sections/HeroSection";
+import type { PortfolioPageData } from "@/lib/portfolio/types";
 
 const SkillsSection = dynamic(
   () =>
-    import("@/src/components/portfolio/sections/SkillsSection").then(
+    import("@/components/portfolio/sections/SkillsSection").then(
       (mod) => mod.SkillsSection,
     ),
   { loading: () => null },
@@ -16,7 +16,7 @@ const SkillsSection = dynamic(
 
 const ProjectsSection = dynamic(
   () =>
-    import("@/src/components/portfolio/sections/ProjectsSection").then(
+    import("@/components/portfolio/sections/ProjectsSection").then(
       (mod) => mod.ProjectsSection,
     ),
   { loading: () => null },
@@ -24,7 +24,7 @@ const ProjectsSection = dynamic(
 
 const ContactSection = dynamic(
   () =>
-    import("@/src/components/portfolio/sections/ContactSection").then(
+    import("@/components/portfolio/sections/ContactSection").then(
       (mod) => mod.ContactSection,
     ),
   { loading: () => null },

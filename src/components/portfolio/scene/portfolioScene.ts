@@ -2,7 +2,7 @@ import * as THREE from "three";
 import {
   PORTFOLIO_PALETTE,
   PORTFOLIO_SECTION_COUNT,
-} from "@/src/lib/portfolio/config";
+} from "@/lib/portfolio/config";
 
 export interface MountPortfolioSceneOptions {
   canvas: HTMLCanvasElement;

@@ -3,7 +3,7 @@ import {
   CodeIcon,
   ScrollDownIcon,
   ScrollUpIcon,
-} from "@/src/components/portfolio/ui/portfolio-icons";
+} from "@/components/portfolio/ui/portfolio-icons";
 
 type Props = {
   className?: string;

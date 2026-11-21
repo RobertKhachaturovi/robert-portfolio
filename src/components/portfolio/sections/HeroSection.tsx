@@ -1,6 +1,6 @@
-import { GlassTextCard } from "@/src/components/portfolio/ui/GlassTextCard";
-import { PORTFOLIO_LABELS } from "@/src/lib/portfolio/config";
-import type { PortfolioHero } from "@/src/lib/portfolio/types";
+import { GlassTextCard } from "@/components/portfolio/ui/GlassTextCard";
+import { PORTFOLIO_LABELS } from "@/lib/portfolio/config";
+import type { PortfolioHero } from "@/lib/portfolio/types";
 
 type Props = {
   hero: PortfolioHero;

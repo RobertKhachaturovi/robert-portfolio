@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { resolvePublicIsVisibleFilter } from "@/src/lib/auth/visibility-policy";
+import { resolvePublicIsVisibleFilter } from "@/lib/auth/visibility-policy";
 
 describe("resolvePublicIsVisibleFilter", () => {
   it("forces visible-only for public callers", () => {

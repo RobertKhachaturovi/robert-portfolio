@@ -1,7 +1,7 @@
-import { signOut } from "@/src/auth";
-import { jsonMessage } from "@/src/lib/api-response";
-import { handleRouteError } from "@/src/lib/handle-route-error";
-import { assertMutationOrigin } from "@/src/lib/auth/origin";
+import { signOut } from "@/auth";
+import { jsonMessage } from "@/lib/api-response";
+import { handleRouteError } from "@/lib/handle-route-error";
+import { assertMutationOrigin } from "@/lib/auth/origin";
 
 export async function POST(request: Request) {
   try {

@@ -1,6 +1,6 @@
 import type { Session } from "next-auth";
-import { UserRole } from "@/generated/prisma/enums";
-import { HttpError } from "@/src/lib/http-error";
+import { UserRole } from "@generated/prisma/enums";
+import { HttpError } from "@/lib/http-error";
 
 export function isAdminSession(
   session: Session | null | undefined,

@@ -2,7 +2,7 @@ import nodemailer from "nodemailer";
 import {
   getContactInboxEmail,
   isSmtpConfigured,
-} from "@/src/lib/contact-message/config";
+} from "@/lib/contact-message/config";
 
 type NotifyInput = {
   name: string;

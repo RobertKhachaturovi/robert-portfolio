@@ -1,13 +1,13 @@
-import { Prisma } from "@/generated/prisma/client";
-import { prisma } from "@/src/lib/prisma";
-import { HttpError } from "@/src/lib/http-error";
-import { resolvePublicIsVisibleFilter } from "@/src/lib/auth/visibility-policy";
-import { slugify } from "@/src/lib/tech-stack/slug";
+import { Prisma } from "@generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { HttpError } from "@/lib/http-error";
+import { resolvePublicIsVisibleFilter } from "@/lib/auth/visibility-policy";
+import { slugify } from "@/lib/tech-stack/slug";
 import type {
   CreateSkillCategoryInput,
   ListSkillCategoryQuery,
   UpdateSkillCategoryInput,
-} from "@/src/lib/skill-category/schemas";
+} from "@/lib/skill-category/schemas";
 
 async function resolveUniqueCategorySlug(
   baseSlug: string,
