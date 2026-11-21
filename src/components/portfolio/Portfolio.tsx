@@ -1,11 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Panels } from "@/src/components/portfolio/ui/Panels";
 import { Navigation } from "@/src/components/portfolio/ui/Navigation";
 import { loadPortfolioScene } from "@/src/components/portfolio/scene/loadPortfolioScene";
-import { PORTFOLIO_LABELS, PORTFOLIO_SECTION_COUNT } from "@/src/lib/portfolio/config";
+import { PORTFOLIO_SECTION_COUNT } from "@/src/lib/portfolio/config";
 import type { PortfolioPageData } from "@/src/lib/portfolio/types";
 
 type Props = {
@@ -13,7 +12,6 @@ type Props = {
 };
 
 export function Portfolio({ initialData }: Props) {
-  const router = useRouter();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const spacerRef = useRef<HTMLDivElement>(null);
   const dotsNavRef = useRef<HTMLElement>(null);
@@ -23,12 +21,6 @@ export function Portfolio({ initialData }: Props) {
   const dotRefs = useRef<(HTMLButtonElement | null)[]>(
     Array.from({ length: PORTFOLIO_SECTION_COUNT }, () => null),
   );
-  const [loadError] = useState(false);
-  const contentReadyRef = useRef(true);
-
-  useEffect(() => {
-    contentReadyRef.current = !loadError;
-  }, [loadError]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -63,7 +55,7 @@ export function Portfolio({ initialData }: Props) {
           panels,
           dots,
           dotsNav,
-          getContentReady: () => contentReadyRef.current,
+          getContentReady: () => true,
         });
       });
     };
@@ -96,20 +88,7 @@ export function Portfolio({ initialData }: Props) {
       }
       disposeScene?.();
     };
-  }, [initialData, loadError]);
-
-  if (loadError) {
-    return (
-      <div className="load-error">
-        <div>
-          <p>{PORTFOLIO_LABELS.loadError}</p>
-          <button type="button" className="btn" onClick={() => router.refresh()}>
-            {PORTFOLIO_LABELS.retryLoad}
-          </button>
-        </div>
-      </div>
-    );
-  }
+  }, [initialData]);
 
   return (
     <>

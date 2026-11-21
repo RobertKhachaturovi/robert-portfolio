@@ -1,8 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useEffect } from "react";
 import type { PortfolioPageData } from "@/src/lib/portfolio/types";
 import { PortfolioLoadingShell } from "@/src/components/portfolio/PortfolioLoadingShell";
+import { loadPortfolioScene } from "@/src/components/portfolio/scene/loadPortfolioScene";
 
 const PortfolioClientRoot = dynamic(
   () =>
@@ -20,5 +22,9 @@ type Props = {
 };
 
 export function PortfolioPageClient({ data }: Props) {
+  useEffect(() => {
+    void loadPortfolioScene();
+  }, []);
+
   return <PortfolioClientRoot initialData={data} />;
 }
