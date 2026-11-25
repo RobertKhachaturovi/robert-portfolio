@@ -1764,11 +1764,20 @@
   .portfolio-root .p.p--scrollable.p--contact {
     top: calc(env(safe-area-inset-top, 0px) + max(3dvh, 12px));
     max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2.25rem);
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   .portfolio-root .contact-section {
     --contact-ui-scale: clamp(0.7, calc(100dvh / 800), 0.82);
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .portfolio-root .contact-section .contact-form {
+    min-width: 0;
   }
 
   .portfolio-root .contact-field--message .contact-field__control {
@@ -1827,7 +1836,8 @@
   }
 
   .portfolio-root .contact-card__social {
-    justify-content: space-around;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.35rem;
     margin: 1rem 0 0.85rem;
   }
@@ -1836,12 +1846,20 @@
     flex-direction: column;
     justify-content: center;
     gap: 0.35rem;
-    min-width: 4.5rem;
+    min-width: 0;
+    width: 100%;
     min-height: auto;
-    padding: 0.55rem 0.4rem 0.45rem;
+    padding: 0.55rem 0.35rem 0.45rem;
     border-radius: 16px;
     text-align: center;
     font-size: 0.72rem;
+  }
+
+  .portfolio-root .contact-social-link__label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .portfolio-root .contact-social-link__icon {
@@ -2136,10 +2154,117 @@
   }
 
   .portfolio-root .p.p--scrollable.p--contact {
+    left: max(10px, 3vw);
+    width: calc(100vw - max(20px, 6vw));
     max-height: calc(
       100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) -
         5.35rem
     );
+    padding-bottom: calc(0.35rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .portfolio-root .contact-card {
+    padding-bottom: 0.65rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .portfolio-root .contact-section {
+    --contact-ui-scale: 1;
+  }
+
+  .portfolio-root .contact-section .contact-card {
+    transform: none;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .portfolio-root .contact-card {
+    padding: 0.92rem 0.82rem 0.75rem;
+  }
+
+  .portfolio-root .contact-card__header {
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .portfolio-root .contact-card__brand {
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 12px;
+  }
+
+  .portfolio-root .contact-card__brand svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .portfolio-root .contact-card__title {
+    font-size: clamp(1.35rem, 9vw, 1.55rem);
+  }
+
+  .portfolio-root .contact-card__lead {
+    font-size: clamp(0.82rem, 3.8vw, 0.92rem);
+    line-height: 1.5;
+    margin-bottom: 0.3rem;
+  }
+
+  .portfolio-root .contact-card__social {
+    gap: 0.28rem;
+    margin: 0.7rem 0 0.6rem;
+  }
+
+  .portfolio-root .contact-social-link {
+    padding: 0.4rem 0.18rem 0.36rem;
+    font-size: 0.62rem;
+    gap: 0.26rem;
+    border-radius: 14px;
+  }
+
+  .portfolio-root .contact-social-link__icon {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  .portfolio-root .contact-card__divider {
+    margin: 0.28rem 0 0.6rem;
+  }
+
+  .portfolio-root .contact-field {
+    margin-bottom: 0.55rem;
+  }
+
+  .portfolio-root .contact-field__control {
+    max-width: 100%;
+    min-height: 2.55rem;
+    font-size: 0.88rem;
+    padding: 0.55rem 0.65rem 0.55rem 2.35rem;
+  }
+
+  .portfolio-root .contact-field__icon {
+    left: 0.62rem;
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  .portfolio-root .contact-field--message .contact-field__control {
+    min-height: 3.85rem;
+    max-height: 4.25rem;
+  }
+
+  .portfolio-root .contact-form__submit {
+    min-height: 2.7rem;
+    margin-top: 0.25rem;
+    padding: 0.52rem 0.65rem;
+    font-size: 0.9rem;
+    gap: 0.4rem;
+  }
+
+  .portfolio-root .contact-form__submit-arrow {
+    width: 1.6rem;
+    height: 1.6rem;
+    flex-shrink: 0;
   }
 }
 
