@@ -87,7 +87,8 @@ export function Portfolio({ initialData }: Props) {
       }
       disposeScene?.();
     };
-  }, [initialData]);
+    // Scene mounts once; panel content updates via React without remounting WebGL.
+  }, []);
 
   return (
     <>

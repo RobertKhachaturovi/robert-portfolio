@@ -1150,6 +1150,8 @@
   --accent: var(--portfolio-accent);
   --contact-ui-scale: clamp(0.78, calc(100dvh / 940), 0.9);
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .portfolio-root .p.p--contact {
@@ -1281,6 +1283,14 @@
 
 .portfolio-root .contact-card .contact-form {
   margin-top: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.portfolio-root .contact-field__control,
+.portfolio-root .contact-form__submit {
+  box-sizing: border-box;
+  max-width: 100%;
 }
 
 .portfolio-root .contact-field {
@@ -1795,6 +1805,10 @@
 
   .portfolio-root .skills-card__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .portfolio-root .skills-card__scroll {
+    padding-bottom: 0.4rem;
   }
 
   .portfolio-root h1 {

@@ -9,13 +9,13 @@ src/
   app/              Routes, API handlers, global styles
   components/
     admin/          Admin login UI and dashboard (used by app/admin)
-    portfolio/      Landing: sections, scene, UI, shell, styles
+    portfolio/      Landing: sections, scene, UI, shell, styles, hooks
   lib/              Domain logic (server, schemas) shared by API routes
   auth.ts           NextAuth entry (handlers, auth, signIn, signOut)
   types/            App-wide TypeScript augmentations
 generated/prisma/   Prisma client (generated; do not edit)
 prisma/             Schema, migrations, seeds
-scripts/            One-off verification and data scripts
+scripts/            QA (viewport-qa, qa-interactions), fix-broken-skill-icons, seeds
 ```
 
 ## Import aliases

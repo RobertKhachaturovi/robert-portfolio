@@ -162,7 +162,8 @@ const DEMO_SKILLS: Array<{
     category: "demo-tools",
     sortOrder: 4,
     websiteUrl: "https://code.visualstudio.com/",
-    iconUrl: "https://cdn.simpleicons.org/visualstudiocode/007ACC",
+    iconUrl:
+      "https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/visualstudiocode.svg",
   },
   {
     slug: "demo-linux",
@@ -178,7 +179,8 @@ const DEMO_SKILLS: Array<{
     category: "demo-tools",
     sortOrder: 6,
     websiteUrl: "https://aws.amazon.com/",
-    iconUrl: "https://cdn.simpleicons.org/amazonwebservices/FF9900",
+    iconUrl:
+      "https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/amazonwebservices.svg",
   },
 ];
 

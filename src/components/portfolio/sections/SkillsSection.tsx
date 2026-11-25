@@ -1,12 +1,10 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { SkillTile } from "@/components/portfolio/ui/SkillTile";
+import { ChevronDownIcon, CodeIcon } from "@/components/portfolio/ui/portfolio-icons";
 import { PORTFOLIO_LABELS } from "@/lib/portfolio/config";
-import type {
-  PortfolioSkillsData,
-  PortfolioSkillItem,
-} from "@/lib/portfolio/types";
-import { safeLinkProps } from "@/lib/portfolio/urls";
+import type { PortfolioSkillsData, PortfolioSkillItem } from "@/lib/portfolio/types";
 
 type Props = {
   skills: PortfolioSkillsData;
@@ -34,33 +32,6 @@ function filterItems(
   }
 
   return items.filter((item) => item.categorySlug === filter);
-}
-
-function SkillTile({ skill }: { skill: PortfolioSkillItem }) {
-  const icon = skill.iconUrl;
-  const inner = (
-    <>
-      <span className="skills-tile__icon" aria-hidden={icon ? undefined : true}>
-        {icon ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={icon} alt="" width={40} height={40} loading="lazy" />
-        ) : (
-          <span className="skills-tile__fallback">{skill.name.slice(0, 1)}</span>
-        )}
-      </span>
-      <span className="skills-tile__name">{skill.name}</span>
-    </>
-  );
-
-  if (skill.websiteUrl) {
-    return (
-      <a className="skills-tile" {...safeLinkProps(skill.websiteUrl)}>
-        {inner}
-      </a>
-    );
-  }
-
-  return <span className="skills-tile skills-tile--static">{inner}</span>;
 }
 
 export function SkillsSection({ skills }: Props) {
@@ -140,7 +111,7 @@ export function SkillsSection({ skills }: Props) {
               aria-label={expanded ? "Collapse skills" : "Expand skills"}
               onClick={() => setExpanded((value) => !value)}
             >
-              <ChevronIcon />
+              <ChevronDownIcon />
             </button>
           </div>
         </header>
@@ -199,33 +170,5 @@ export function SkillsSection({ skills }: Props) {
         </div>
       </div>
     </section>
-  );
-}
-
-function CodeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M8.5 8 4 12l4.5 4M15.5 8 20 12l-4.5 4"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function ChevronIcon() {
-  return (
-    <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-      <path
-        d="M2.5 5 7 9.5 11.5 5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }

@@ -18,7 +18,10 @@
     "count:portfolio": "tsx scripts/count-portfolio-data.ts",
     "verify:admin-db": "tsx scripts/verify-admin-db.ts",
     "verify:admin-http": "bash scripts/verify-admin-http.sh",
-    "test": "tsx --test src/lib/auth/**/*.test.ts"
+    "test": "tsx --test src/lib/auth/**/*.test.ts",
+    "qa:viewport": "node scripts/viewport-qa.mjs",
+    "qa:interactions": "node scripts/qa-interactions.mjs",
+    "qa:network": "node scripts/qa-network-404.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
