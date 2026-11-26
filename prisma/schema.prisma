@@ -65,6 +65,7 @@ model Project {
   slug        String        @unique
   description String
   imageUrl    String?
+  galleryUrls Json?
   liveUrl     String?
   githubUrl   String?
   techStack   Json?
@@ -78,6 +79,54 @@ model Project {
 
   @@index([isVisible, sortOrder])
   @@index([status])
+}
+
+model HeroContent {
+  id                 String   @id @default("default")
+  heading            String
+  professionalTitle  String?
+  leadParagraph      String?
+  subtitle           String?
+  description        String?
+  highlightedWords   Json?
+  profileImageUrl    String?
+  illustrationUrl    String?
+  scrollHint         String?
+  buttons            Json?
+  socialLinks        Json?
+  showScrollHint     Boolean  @default(true)
+  isVisible          Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model AboutBlock {
+  id              String   @id @default(cuid())
+  heading         String?
+  content         String
+  highlightTerms  Json?
+  imageUrl        String?
+  sortOrder       Int      @default(0)
+  isVisible       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([isVisible, sortOrder])
+}
+
+model PortfolioSettings {
+  id              String   @id @default("default")
+  siteName        String?
+  metaTitle       String?
+  metaDescription String?
+  ogImageUrl      String?
+  faviconUrl      String?
+  footerText      String?
+  copyrightText   String?
+  sectionLabels   Json?
+  contactLabels   Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 model AboutMe {
