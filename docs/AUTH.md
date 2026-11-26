@@ -8,7 +8,8 @@ Copy `.env.example` to `.env` and set:
 
 | Variable | Purpose |
 |----------|---------|
-| `DATABASE_URL` | Prisma SQLite (or production DB) connection string |
+| `DATABASE_URL` | PostgreSQL runtime connection string (pooled on Vercel) |
+| `DIRECT_DATABASE_URL` | PostgreSQL direct URL for `prisma migrate deploy` |
 | `AUTH_SECRET` | Session signing secret (`openssl rand -base64 32`) |
 | `AUTH_URL` | Canonical app URL (required in production) |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Used only by `npm run db:seed` to create the admin if missing (password is never updated for an existing user) |

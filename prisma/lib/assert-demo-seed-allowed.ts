@@ -16,20 +16,22 @@ export function assertDemoSeedAllowed(scriptName: string): void {
     process.exit(1);
   }
 
+  const isLocalPostgres =
+    url.includes("localhost") ||
+    url.includes("127.0.0.1") ||
+    url.includes("@host.docker.internal");
+
   const isLocalFile =
     url.startsWith("file:./") ||
     url.startsWith("file:../") ||
-    url.includes("dev.db") ||
-    url.includes("file:sqlite") ||
-    url.includes("file:memory:") ||
-    url.includes("localhost");
+    url.includes("dev.db");
 
-  if (!isLocalFile) {
+  if (!isLocalPostgres && !isLocalFile) {
     console.error(
-      `${scriptName} refused: DATABASE_URL does not look like a local/dev SQLite file.`,
+      `${scriptName} refused: DATABASE_URL does not look like a local/dev database.`,
     );
     console.error(
-      "Use a local file URL (e.g. file:./dev.db). Never run demo seeds against production.",
+      "Use localhost Postgres or a local SQLite file. Never run demo seeds against production.",
     );
     process.exit(1);
   }
