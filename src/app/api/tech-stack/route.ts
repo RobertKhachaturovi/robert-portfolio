@@ -7,6 +7,7 @@ import {
   listTechStackQuerySchema,
 } from "@/lib/tech-stack/schemas";
 import { getAccessContext, requireAdminMutation } from "@/lib/auth/guards";
+import { invalidatePortfolioHome } from "@/lib/portfolio/invalidate-home";
 import {
   createTechStack,
   listTechStacks,
@@ -44,6 +45,7 @@ export async function POST(request: NextRequest) {
 
     const input = createTechStackSchema.parse(body);
     const data = await createTechStack(input);
+    invalidatePortfolioHome();
 
     return jsonSuccess("Tech stack item created successfully", data, 201);
   } catch (error) {

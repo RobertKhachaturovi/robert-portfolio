@@ -7,6 +7,7 @@ import {
   listContactQuerySchema,
 } from "@/lib/contact/schemas";
 import { getAccessContext, requireAdminMutation } from "@/lib/auth/guards";
+import { invalidatePortfolioHome } from "@/lib/portfolio/invalidate-home";
 import { createContact, listContacts } from "@/lib/contact/server";
 
 export async function GET(request: NextRequest) {
@@ -41,6 +42,7 @@ export async function POST(request: NextRequest) {
 
     const input = createContactSchema.parse(body);
     const data = await createContact(input);
+    invalidatePortfolioHome();
 
     return jsonSuccess("Contact created successfully", data, 201);
   } catch (error) {

@@ -7,6 +7,7 @@ import {
   listSkillCategoryQuerySchema,
 } from "@/lib/skill-category/schemas";
 import { getAccessContext, requireAdminMutation } from "@/lib/auth/guards";
+import { invalidatePortfolioHome } from "@/lib/portfolio/invalidate-home";
 import {
   createSkillCategory,
   listSkillCategories,
@@ -44,6 +45,7 @@ export async function POST(request: NextRequest) {
 
     const input = createSkillCategorySchema.parse(body);
     const data = await createSkillCategory(input);
+    invalidatePortfolioHome();
 
     return jsonSuccess("Skill category created successfully", data, 201);
   } catch (error) {

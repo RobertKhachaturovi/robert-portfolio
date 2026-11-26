@@ -4,6 +4,7 @@ import { handleRouteError } from "@/lib/handle-route-error";
 import { HttpError } from "@/lib/http-error";
 import { updateProjectSchema } from "@/lib/project/schemas";
 import { getAccessContext, requireAdminMutation } from "@/lib/auth/guards";
+import { invalidatePortfolioHome } from "@/lib/portfolio/invalidate-home";
 import {
   deleteProject,
   getProjectById,
@@ -41,6 +42,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
     const input = updateProjectSchema.parse(body);
     const data = await updateProject(id, input);
+    invalidatePortfolioHome();
 
     return jsonSuccess("Project updated successfully", data);
   } catch (error) {
@@ -53,6 +55,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     await requireAdminMutation(request);
     const { id } = await context.params;
     await deleteProject(id);
+    invalidatePortfolioHome();
 
     return jsonMessage("Deleted successfully");
   } catch (error) {

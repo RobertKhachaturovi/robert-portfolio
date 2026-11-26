@@ -7,6 +7,7 @@ import {
   listProjectQuerySchema,
 } from "@/lib/project/schemas";
 import { getAccessContext, requireAdminMutation } from "@/lib/auth/guards";
+import { invalidatePortfolioHome } from "@/lib/portfolio/invalidate-home";
 import { createProject, listProjects } from "@/lib/project/server";
 
 export async function GET(request: NextRequest) {
@@ -41,6 +42,7 @@ export async function POST(request: NextRequest) {
 
     const input = createProjectSchema.parse(body);
     const data = await createProject(input);
+    invalidatePortfolioHome();
 
     return jsonSuccess("Project created successfully", data, 201);
   } catch (error) {
