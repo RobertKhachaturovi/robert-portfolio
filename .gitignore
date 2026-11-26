@@ -15,9 +15,15 @@
 /qa-screenshots/
 qa-viewport-report.json
 qa-interactions-report.json
+qa-admin-cms-e2e-report.json
+qa-cms-completion-report.json
+/qa-cms-completion/
 .lighthouse-*.json
 
 # next.js
+/public/uploads/*
+!/public/uploads/.gitkeep
+
 /.next/
 /out/
 

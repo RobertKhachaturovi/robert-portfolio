@@ -21,7 +21,9 @@
     "test": "tsx --test src/lib/auth/**/*.test.ts",
     "qa:viewport": "node scripts/viewport-qa.mjs",
     "qa:interactions": "node scripts/qa-interactions.mjs",
-    "qa:network": "node scripts/qa-network-404.mjs"
+    "qa:network": "node scripts/qa-network-404.mjs",
+    "qa:admin-cms": "node scripts/qa-admin-cms-e2e.mjs",
+    "qa:cms-completion": "node scripts/qa-cms-completion.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
