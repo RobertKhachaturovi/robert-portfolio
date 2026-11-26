@@ -110,6 +110,7 @@ export async function createProject(input: CreateProjectInput) {
       slug,
       description: input.description,
       imageUrl: input.imageUrl ?? null,
+      galleryUrls: toPrismaJson(input.galleryUrls),
       liveUrl: input.liveUrl ?? null,
       githubUrl: input.githubUrl ?? null,
       techStack: toPrismaJson(input.techStack),
@@ -140,6 +141,9 @@ export async function updateProject(id: string, input: UpdateProjectInput) {
         ? { description: input.description }
         : {}),
       ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
+      ...(input.galleryUrls !== undefined
+        ? { galleryUrls: toPrismaJson(input.galleryUrls) }
+        : {}),
       ...(input.liveUrl !== undefined ? { liveUrl: input.liveUrl } : {}),
       ...(input.githubUrl !== undefined ? { githubUrl: input.githubUrl } : {}),
       ...(input.techStack !== undefined

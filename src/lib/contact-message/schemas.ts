@@ -16,3 +16,17 @@ export const contactMessageBodySchema = z.object({
 });
 
 export type ContactMessageBody = z.infer<typeof contactMessageBodySchema>;
+
+export const listContactMessagesQuerySchema = z.object({
+  isRead: z
+    .enum(["true", "false"])
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v === "true")),
+});
+
+export const updateContactMessageSchema = z.object({
+  isRead: z.boolean().optional(),
+});
+
+export type UpdateContactMessageInput = z.infer<typeof updateContactMessageSchema>;
+export type ListContactMessagesQuery = z.infer<typeof listContactMessagesQuerySchema>;

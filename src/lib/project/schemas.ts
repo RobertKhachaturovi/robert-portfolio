@@ -22,6 +22,12 @@ const techStackJson = z
   .optional()
   .nullable();
 
+const galleryUrlsJson = z
+  .array(z.string().url())
+  .max(24)
+  .optional()
+  .nullable();
+
 const booleanQuery = z
   .enum(["true", "false"])
   .optional()
@@ -48,6 +54,7 @@ export const createProjectSchema = z.object({
     .optional(),
   description: z.string().trim().min(1, "Description is required").max(5000),
   imageUrl: optionalUrl,
+  galleryUrls: galleryUrlsJson,
   liveUrl: optionalUrl,
   githubUrl: optionalUrl,
   techStack: techStackJson,
