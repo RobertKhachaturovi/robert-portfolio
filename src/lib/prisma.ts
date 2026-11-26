@@ -1,38 +1,49 @@
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
 import { PrismaClient } from "@generated/prisma/client";
-import { resolveDatabaseUrl } from "@/lib/database-url";
+import { resolveRuntimeDatabaseUrl } from "@/lib/database-url";
 
-/** Bump when new Prisma models are added so dev HMR does not keep a stale client. */
-const PRISMA_CLIENT_GENERATION = "2026-cms-models";
+const PRISMA_CLIENT_GENERATION = "2026-postgres-vercel";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
   prismaClientGeneration: string | undefined;
+  pgPool: Pool | undefined;
 };
 
-function createPrismaClient() {
-  const adapter = new PrismaBetterSqlite3({ url: resolveDatabaseUrl() });
-  return new PrismaClient({ adapter });
+function createPool(): Pool {
+  const existing = globalForPrisma.pgPool;
+  if (existing) {
+    return existing;
+  }
+
+  const max =
+    process.env.PRISMA_PG_POOL_MAX !== undefined
+      ? Math.max(1, Number(process.env.PRISMA_PG_POOL_MAX) || 1)
+      : process.env.NODE_ENV === "production"
+        ? 1
+        : 5;
+
+  const pool = new Pool({
+    connectionString: resolveRuntimeDatabaseUrl(),
+    max,
+    idleTimeoutMillis: 20_000,
+    connectionTimeoutMillis: 15_000,
+  });
+
+  globalForPrisma.pgPool = pool;
+  return pool;
 }
 
-function clientHasCmsDelegates(client: PrismaClient): boolean {
-  const record = client as unknown as Record<string, unknown>;
-  return (
-    typeof record.aboutBlock === "object" &&
-    record.aboutBlock !== null &&
-    typeof record.heroContent === "object" &&
-    record.heroContent !== null
-  );
+function createPrismaClient(): PrismaClient {
+  const adapter = new PrismaPg(createPool());
+  return new PrismaClient({ adapter });
 }
 
 function getPrismaClient(): PrismaClient {
   const cached = globalForPrisma.prisma;
 
-  if (
-    cached &&
-    globalForPrisma.prismaClientGeneration === PRISMA_CLIENT_GENERATION &&
-    clientHasCmsDelegates(cached)
-  ) {
+  if (cached && globalForPrisma.prismaClientGeneration === PRISMA_CLIENT_GENERATION) {
     return cached;
   }
 

@@ -1,18 +1,27 @@
-import path from "node:path";
-
 /**
- * Normalizes SQLite connection strings for Prisma CLI, Studio, and the driver adapter.
- * Relative `file:./…` URLs work for the schema engine but Prisma Studio expects `file://`.
+ * Database URLs for Prisma CLI (migrations) and runtime (driver adapter).
+ *
+ * - DATABASE_URL: pooled/runtime URL (Vercel serverless / PgBouncer when provided).
+ * - DIRECT_DATABASE_URL: direct Postgres for `prisma migrate deploy` and Studio when required.
  */
-export function resolveDatabaseUrl(url = process.env.DATABASE_URL): string {
-  if (!url) {
+export function resolveRuntimeDatabaseUrl(
+  url = process.env.DATABASE_URL,
+): string {
+  if (!url?.trim()) {
     throw new Error("DATABASE_URL is not set");
   }
+  return url.trim();
+}
 
-  if (url.startsWith("file:./") || url.startsWith("file:../")) {
-    const relativePath = url.slice("file:".length);
-    return `file://${path.resolve(/* turbopackIgnore: true */ process.cwd(), relativePath)}`;
+export function resolveDirectDatabaseUrl(): string {
+  const direct = process.env.DIRECT_DATABASE_URL?.trim();
+  if (direct) {
+    return direct;
   }
+  return resolveRuntimeDatabaseUrl();
+}
 
-  return url;
+/** @deprecated Use resolveRuntimeDatabaseUrl — kept for imports during transition. */
+export function resolveDatabaseUrl(url?: string): string {
+  return resolveRuntimeDatabaseUrl(url);
 }
