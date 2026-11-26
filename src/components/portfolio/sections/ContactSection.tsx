@@ -11,7 +11,7 @@ import {
   ContactUserIcon,
   type ContactSocialIconType,
 } from "@/components/portfolio/ui/contact-icons";
-import { PORTFOLIO_LABELS } from "@/lib/portfolio/config";
+import { usePortfolioLabels } from "@/components/portfolio/PortfolioLabelsContext";
 import type { PortfolioContactProfile } from "@/lib/portfolio/types";
 import { safeLinkProps } from "@/lib/portfolio/urls";
 
@@ -29,6 +29,7 @@ type SocialLink = {
 };
 
 export function ContactSection({ contact }: Props) {
+  const PORTFOLIO_LABELS = usePortfolioLabels();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");

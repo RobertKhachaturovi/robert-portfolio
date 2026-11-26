@@ -3,7 +3,7 @@
 import { useId, useMemo, useState } from "react";
 import { SkillTile } from "@/components/portfolio/ui/SkillTile";
 import { ChevronDownIcon, CodeIcon } from "@/components/portfolio/ui/portfolio-icons";
-import { PORTFOLIO_LABELS } from "@/lib/portfolio/config";
+import { usePortfolioLabels } from "@/components/portfolio/PortfolioLabelsContext";
 import type { PortfolioSkillsData, PortfolioSkillItem } from "@/lib/portfolio/types";
 
 type Props = {
@@ -35,6 +35,7 @@ function filterItems(
 }
 
 export function SkillsSection({ skills }: Props) {
+  const PORTFOLIO_LABELS = usePortfolioLabels();
   const baseId = useId();
   const headerId = `${baseId}-skills-title`;
   const filterId = `${baseId}-skills-filters`;

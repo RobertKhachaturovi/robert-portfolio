@@ -108,11 +108,12 @@
 
 .portfolio-root .p.p--about {
   width: min(600px, calc(100vw - max(6vw, 24px) * 2));
-  height: min(70dvh, 640px);
+  height: auto;
   max-height: min(70dvh, 640px);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  align-self: flex-start;
 }
 
 .portfolio-root h1,
@@ -1293,6 +1294,11 @@
   max-width: 100%;
 }
 
+.portfolio-root .portfolio-highlight {
+  color: var(--portfolio-accent, #5ab6ff);
+  background: transparent;
+}
+
 .portfolio-root .contact-field {
   position: relative;
   margin-bottom: 0.65rem;
@@ -1565,19 +1571,20 @@
 .portfolio-root .about-section {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
-  height: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: auto;
+  max-height: min(70dvh, 640px);
 }
 
 .portfolio-root .about-section .glass-text-card__surface {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
-  height: 100%;
-  max-height: 100%;
+  height: auto;
+  max-height: inherit;
   border-radius: var(--portfolio-glass-radius);
   overflow: hidden;
 }
@@ -1585,8 +1592,9 @@
 .portfolio-root .about-section .glass-text-card__content {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
+  max-height: inherit;
   overflow: hidden;
   border-radius: calc(var(--portfolio-glass-radius) - var(--portfolio-glass-border));
 }
@@ -1744,18 +1752,19 @@
   }
 
   .portfolio-root .p.p--about {
-    height: min(
-      52dvh,
-      calc(
-        100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 38dvh
-      )
-    );
+    height: auto;
     max-height: min(
       52dvh,
       calc(
         100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 38dvh
       )
     );
+  }
+
+  .portfolio-root .about-section,
+  .portfolio-root .about-section .glass-text-card__surface,
+  .portfolio-root .about-section .glass-text-card__content {
+    max-height: inherit;
   }
 
   .portfolio-root .p {

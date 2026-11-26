@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { PORTFOLIO_LABELS } from "@/lib/portfolio/config";
+import { usePortfolioLabels } from "@/components/portfolio/PortfolioLabelsContext";
 import type { PortfolioProjectItem } from "@/lib/portfolio/types";
 import { safeImageSrc, safeLinkProps } from "@/lib/portfolio/urls";
 
@@ -19,6 +19,7 @@ const PROJECT_ICONS = [
 ] as const;
 
 export function ProjectsSection({ projects }: Props) {
+  const PORTFOLIO_LABELS = usePortfolioLabels();
   const baseId = useId();
   const [openId, setOpenId] = useState<string | null>(() => projects[0]?.id ?? null);
   const [showAll, setShowAll] = useState(false);

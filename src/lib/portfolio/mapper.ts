@@ -1,13 +1,18 @@
 import type {
+  AboutBlock,
   AboutMe,
   Contact,
+  HeroContent,
+  PortfolioSettings,
   Project,
   SkillCategory,
   TechStack,
 } from "@generated/prisma/client";
 import { isSafeHttpUrl } from "@/lib/portfolio/urls";
+import { mergePortfolioLabels } from "@/lib/portfolio/labels";
 import type {
   PortfolioAbout,
+  PortfolioAboutBlock,
   PortfolioContactProfile,
   PortfolioHero,
   PortfolioPageData,
@@ -29,6 +34,45 @@ function splitParagraphs(content: string): string[] {
     .filter(Boolean);
 }
 
+function stringArrayFromJson(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value
+    .map((entry) => (typeof entry === "string" ? entry.trim() : ""))
+    .filter(Boolean);
+}
+
+export function mapHeroFromRecord(hero: HeroContent): PortfolioHero {
+  return {
+    title: hero.heading,
+    leadParagraph: hero.leadParagraph,
+    subtitle: hero.subtitle,
+    description: hero.description,
+    scrollHint: hero.scrollHint,
+    professionalTitle: hero.professionalTitle,
+  };
+}
+
+export function mapAboutBlocks(blocks: AboutBlock[]): PortfolioAbout {
+  const mapped: PortfolioAboutBlock[] = blocks.map((block) => ({
+    id: block.id,
+    heading: block.heading,
+    content: block.content,
+    highlightTerms: stringArrayFromJson(block.highlightTerms),
+    imageUrl: isSafeHttpUrl(block.imageUrl) ? block.imageUrl : null,
+  }));
+
+  const displayName =
+    mapped.find((block) => block.heading)?.heading ?? "About me";
+
+  return {
+    displayName,
+    paragraphs: mapped.map((block) => block.content),
+    blocks: mapped,
+  };
+}
+
 export function mapHeroAndAbout(
   entries: AboutMe[],
 ): { hero: PortfolioHero; about: PortfolioAbout } {
@@ -38,7 +82,7 @@ export function mapHeroAndAbout(
   if (!latest) {
     return {
       hero: { title: fallbackTitle, leadParagraph: null },
-      about: { displayName: "", paragraphs: [] },
+      about: { displayName: "", paragraphs: [], blocks: [] },
     };
   }
 
@@ -47,7 +91,7 @@ export function mapHeroAndAbout(
   if (paragraphs.length <= 1) {
     return {
       hero: { title: latest.title, leadParagraph: null },
-      about: { displayName: latest.title, paragraphs },
+      about: { displayName: latest.title, paragraphs, blocks: [] },
     };
   }
 
@@ -56,6 +100,7 @@ export function mapHeroAndAbout(
     about: {
       displayName: latest.title,
       paragraphs: paragraphs.slice(1),
+      blocks: [],
     },
   };
 }
@@ -102,15 +147,28 @@ function techTagsFromJson(value: Project["techStack"]): string[] {
   return [];
 }
 
+function galleryFromJson(value: Project["galleryUrls"]): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value
+    .map((entry) => (typeof entry === "string" ? entry.trim() : ""))
+    .filter((url) => isSafeHttpUrl(url));
+}
+
 export function mapProjects(items: Project[]): PortfolioProjectItem[] {
   return items.map((item) => ({
     id: item.id,
     title: item.title,
     description: item.description,
     imageUrl: isSafeHttpUrl(item.imageUrl) ? item.imageUrl : null,
+    galleryUrls: galleryFromJson(item.galleryUrls),
     liveUrl: isSafeHttpUrl(item.liveUrl) ? item.liveUrl : null,
     githubUrl: isSafeHttpUrl(item.githubUrl) ? item.githubUrl : null,
     techTags: techTagsFromJson(item.techStack),
+    status: item.status,
+    isFeatured: item.isFeatured,
+    sortOrder: item.sortOrder,
   }));
 }
 
@@ -135,12 +193,24 @@ export function mapContactProfile(
 
 export function buildPortfolioPageData(input: {
   aboutMe: AboutMe[];
+  aboutBlocks: AboutBlock[];
+  heroContent: HeroContent | null;
+  settings: PortfolioSettings | null;
   categories: SkillCategory[];
   techStack: TechStackWithCategory[];
   projects: Project[];
   contacts: Contact[];
 }): PortfolioPageData {
-  const { hero, about } = mapHeroAndAbout(input.aboutMe);
+  const legacy = mapHeroAndAbout(input.aboutMe);
+
+  const hero = input.heroContent
+    ? mapHeroFromRecord(input.heroContent)
+    : legacy.hero;
+
+  const about =
+    input.aboutBlocks.length > 0
+      ? mapAboutBlocks(input.aboutBlocks)
+      : legacy.about;
 
   return {
     hero,
@@ -151,5 +221,9 @@ export function buildPortfolioPageData(input: {
     }),
     projects: mapProjects(input.projects),
     contact: mapContactProfile(input.contacts),
+    labels: mergePortfolioLabels(
+      input.settings?.sectionLabels,
+      input.settings?.contactLabels,
+    ),
   };
 }

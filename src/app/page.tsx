@@ -1,4 +1,5 @@
 import type { Viewport } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { PortfolioLoadingShell } from "@/components/portfolio/shell/PortfolioLoadingShell";
 import { PortfolioPageClient } from "@/components/portfolio/shell/PortfolioPageClient";
@@ -20,6 +21,7 @@ export default function HomePage() {
 }
 
 async function PortfolioPageContent() {
+  await connection();
   const data = await loadPortfolioPageData();
   return <PortfolioPageClient data={data} />;
 }

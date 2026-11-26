@@ -1,11 +1,26 @@
+import type { PortfolioLabels } from "@/lib/portfolio/labels";
+
 export type PortfolioHero = {
   title: string;
   leadParagraph: string | null;
+  subtitle?: string | null;
+  description?: string | null;
+  scrollHint?: string | null;
+  professionalTitle?: string | null;
+};
+
+export type PortfolioAboutBlock = {
+  id: string;
+  heading: string | null;
+  content: string;
+  highlightTerms: string[];
+  imageUrl: string | null;
 };
 
 export type PortfolioAbout = {
   displayName: string;
   paragraphs: string[];
+  blocks: PortfolioAboutBlock[];
 };
 
 export type PortfolioSkillCategory = {
@@ -44,9 +59,13 @@ export type PortfolioProjectItem = {
   title: string;
   description: string;
   imageUrl: string | null;
+  galleryUrls: string[];
   liveUrl: string | null;
   githubUrl: string | null;
   techTags: string[];
+  status: string;
+  isFeatured: boolean;
+  sortOrder: number;
 };
 
 export type PortfolioContactProfile = {
@@ -64,4 +83,5 @@ export type PortfolioPageData = {
   skills: PortfolioSkillsData;
   projects: PortfolioProjectItem[];
   contact: PortfolioContactProfile | null;
+  labels: PortfolioLabels;
 };

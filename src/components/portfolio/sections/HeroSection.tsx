@@ -1,5 +1,5 @@
+import { usePortfolioLabels } from "@/components/portfolio/PortfolioLabelsContext";
 import { GlassTextCard } from "@/components/portfolio/ui/GlassTextCard";
-import { PORTFOLIO_LABELS } from "@/lib/portfolio/config";
 import type { PortfolioHero } from "@/lib/portfolio/types";
 
 type Props = {
@@ -7,6 +7,9 @@ type Props = {
 };
 
 export function HeroSection({ hero }: Props) {
+  const labels = usePortfolioLabels();
+  const scrollHint = hero.scrollHint ?? labels.heroScrollHint;
+
   return (
     <GlassTextCard
       className="hero-section"
@@ -14,11 +17,17 @@ export function HeroSection({ hero }: Props) {
       heading={hero.title}
       headingAs="h1"
       splitName
-      footerHint={PORTFOLIO_LABELS.heroScrollHint}
+      footerHint={scrollHint}
       footerScrollDirection="up"
     >
       {hero.leadParagraph ? (
         <p className="glass-text-card__text">{hero.leadParagraph}</p>
+      ) : null}
+      {hero.subtitle ? (
+        <p className="glass-text-card__text">{hero.subtitle}</p>
+      ) : null}
+      {hero.description ? (
+        <p className="glass-text-card__text">{hero.description}</p>
       ) : null}
     </GlassTextCard>
   );
