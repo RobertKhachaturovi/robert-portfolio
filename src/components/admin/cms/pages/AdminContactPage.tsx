@@ -32,7 +32,6 @@ export function AdminContactPage() {
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial admin fetch
     void Promise.all([
       adminJson<ContactRow[]>("/api/contact"),
       adminJson<{

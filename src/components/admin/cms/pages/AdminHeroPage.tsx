@@ -45,7 +45,6 @@ export function AdminHeroPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial admin fetch
     void adminJson<HeroRow | null>("/api/hero")
       .then((data) => {
         if (data) {

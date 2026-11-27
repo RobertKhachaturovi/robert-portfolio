@@ -30,7 +30,6 @@ export function AdminOverviewPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial admin fetch
     void adminJson<Overview>("/api/admin/overview")
       .then(setData)
       .catch((err) =>

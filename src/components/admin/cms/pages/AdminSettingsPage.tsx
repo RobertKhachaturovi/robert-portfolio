@@ -33,7 +33,6 @@ export function AdminSettingsPage() {
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial admin fetch
     void adminJson<Settings | null>("/api/portfolio-settings")
       .then((data) => {
         if (!data) {
