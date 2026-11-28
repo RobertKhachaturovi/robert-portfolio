@@ -14,7 +14,9 @@ export async function GET() {
   try {
     await requireAdmin();
     const data = await getPortfolioSettings();
-    return jsonSuccess("Portfolio settings fetched successfully", data);
+    return jsonSuccess("Portfolio settings fetched successfully", data, 200, {
+      "Cache-Control": "private, no-store",
+    });
   } catch (error) {
     return handleRouteError(error);
   }

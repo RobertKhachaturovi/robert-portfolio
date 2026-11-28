@@ -11,11 +11,44 @@ function jsonOptional<T>(
   return value as Prisma.InputJsonValue;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function mergeLabelPatch(
+  existing: unknown,
+  patch: Record<string, string> | undefined,
+): Record<string, string> | undefined {
+  if (patch === undefined) {
+    return undefined;
+  }
+  const base: Record<string, string> = {};
+  if (isRecord(existing)) {
+    for (const [key, value] of Object.entries(existing)) {
+      if (typeof value === "string") {
+        base[key] = value;
+      }
+    }
+  }
+  for (const [key, value] of Object.entries(patch)) {
+    if (typeof value === "string" && value.trim()) {
+      base[key] = value.trim();
+    } else {
+      delete base[key];
+    }
+  }
+  return base;
+}
+
 export async function getPortfolioSettings() {
   return prisma.portfolioSettings.findUnique({ where: { id: "default" } });
 }
 
 export async function upsertPortfolioSettings(input: UpdatePortfolioSettingsInput) {
+  const existing = await getPortfolioSettings();
+  const sectionLabels = mergeLabelPatch(existing?.sectionLabels, input.sectionLabels);
+  const contactLabels = mergeLabelPatch(existing?.contactLabels, input.contactLabels);
+
   return prisma.portfolioSettings.upsert({
     where: { id: "default" },
     create: {
@@ -27,8 +60,8 @@ export async function upsertPortfolioSettings(input: UpdatePortfolioSettingsInpu
       faviconUrl: input.faviconUrl ?? null,
       footerText: input.footerText ?? null,
       copyrightText: input.copyrightText ?? null,
-      sectionLabels: jsonOptional(input.sectionLabels) ?? Prisma.JsonNull,
-      contactLabels: jsonOptional(input.contactLabels) ?? Prisma.JsonNull,
+      sectionLabels: jsonOptional(sectionLabels) ?? Prisma.JsonNull,
+      contactLabels: jsonOptional(contactLabels) ?? Prisma.JsonNull,
     },
     update: {
       ...(input.siteName !== undefined ? { siteName: input.siteName } : {}),
@@ -42,11 +75,11 @@ export async function upsertPortfolioSettings(input: UpdatePortfolioSettingsInpu
       ...(input.copyrightText !== undefined
         ? { copyrightText: input.copyrightText }
         : {}),
-      ...(input.sectionLabels !== undefined
-        ? { sectionLabels: jsonOptional(input.sectionLabels) }
+      ...(sectionLabels !== undefined
+        ? { sectionLabels: jsonOptional(sectionLabels) }
         : {}),
-      ...(input.contactLabels !== undefined
-        ? { contactLabels: jsonOptional(input.contactLabels) }
+      ...(contactLabels !== undefined
+        ? { contactLabels: jsonOptional(contactLabels) }
         : {}),
     },
   });

@@ -35,4 +35,21 @@ describe("login rate limit", () => {
       },
     );
   });
+
+  it("persists failures across separate limit checks (login request flow)", () => {
+    const email = "persist@example.com";
+    for (let i = 0; i < 4; i += 1) {
+      recordLoginFailure(email);
+      assertLoginRateLimit(email);
+    }
+    recordLoginFailure(email);
+    assert.throws(
+      () => assertLoginRateLimit(email),
+      (error: unknown) => {
+        assert.ok(error instanceof HttpError);
+        assert.equal(error.status, 429);
+        return true;
+      },
+    );
+  });
 });

@@ -94,12 +94,19 @@ if [ "$SESSION_OK" != "200" ]; then
 fi
 echo "OK: session 200 after login"
 
-ADMIN_AUTH_HTML="$(curl -s -b "$COOKIE_JAR" "$BASE/admin")"
-if ! echo "$ADMIN_AUTH_HTML" | grep -q "Hello Admin"; then
-  echo "FAIL: /admin after login missing dashboard"
+SESSION_BODY="$(curl -s -b "$COOKIE_JAR" "$BASE/api/auth/session")"
+if ! echo "$SESSION_BODY" | grep -qE "\"email\"[[:space:]]*:[[:space:]]*\"$ADMIN_EMAIL\""; then
+  echo "FAIL: session JSON missing logged-in admin email"
   exit 1
 fi
-echo "OK: authenticated /admin shows dashboard"
+echo "OK: session includes admin identity"
+
+SETTINGS_CODE="$(curl -s -b "$COOKIE_JAR" -o /dev/null -w "%{http_code}" "$BASE/api/portfolio-settings")"
+if [ "$SETTINGS_CODE" != "200" ]; then
+  echo "FAIL: authenticated GET /api/portfolio-settings returned $SETTINGS_CODE (expected 200)"
+  exit 1
+fi
+echo "OK: authenticated admin API access (portfolio-settings)"
 
 LOGOUT_OK="$(curl -s -b "$COOKIE_JAR" -c "$COOKIE_JAR" -o /dev/null -w "%{http_code}" -X POST "$BASE/api/auth/logout" \
   -H "Origin: $BASE")"

@@ -2,6 +2,9 @@
   "name": "my-portfolio",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
@@ -25,7 +28,8 @@
     "qa:interactions": "node scripts/qa-interactions.mjs",
     "qa:network": "node scripts/qa-network-404.mjs",
     "qa:admin-cms": "node scripts/qa-admin-cms-e2e.mjs",
-    "qa:cms-completion": "node scripts/qa-cms-completion.mjs"
+    "qa:cms-completion": "node scripts/qa-cms-completion.mjs",
+    "qa:contact-messages": "node scripts/qa-contact-messages.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -46,15 +50,16 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
-    "@types/pg": "^8.15.5",
     "@types/node": "^20",
     "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.15.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "0.128.0",
     "dotenv": "^18.0.9",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "playwright": "^1.65.1",
     "prisma": "^7.10.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",

@@ -1,10 +1,8 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = (process.env.AUTH_URL ?? "http://localhost:3000").replace(
-    /\/$/,
-    "",
-  );
+  const baseUrl = getSiteUrl();
 
   return [
     {

@@ -23,6 +23,7 @@ export async function adminJson<T>(
   const response = await fetch(url, {
     ...init,
     credentials: "same-origin",
+    cache: "no-store",
     headers,
   });
 
@@ -49,6 +50,7 @@ export async function adminVoid(url: string, init?: RequestInit): Promise<void> 
   const response = await fetch(url, {
     ...init,
     credentials: "same-origin",
+    cache: "no-store",
     headers,
   });
 

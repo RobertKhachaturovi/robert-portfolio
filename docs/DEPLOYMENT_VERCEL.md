@@ -1,3 +1,22 @@
+# Vercel deployment (Production + Preview)
+
+## Git integration (recommended)
+
+| Setting | Value |
+|---------|--------|
+| Production branch | `main` |
+| Preview | All other branches (including `develop`) |
+
+Do not deploy Preview to Production. Configure **separate** Postgres + Blob stores (or env targets) for **Preview** vs **Production** in the Vercel dashboard.
+
+## Preview notes
+
+- **`AUTH_URL`**: Optional for Preview if unset — runtime metadata uses `VERCEL_URL` (`https://<deployment-host>`). Set `AUTH_URL` per environment when you use a stable preview hostname.
+- **Migrations**: Run `npm run db:migrate:deploy` once against the **Preview** database (uses `DIRECT_DATABASE_URL` via `prisma.config.ts`), then `npm run db:provision-admin` and `npm run db:seed:portfolio` as needed.
+- **SQLite / `dev.db`**: Not used on Vercel; local backup only.
+
+---
+
 # Vercel production deployment
 
 ## Database (PostgreSQL)

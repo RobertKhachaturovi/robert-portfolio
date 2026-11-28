@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import "./admin.css";
 
 const NAV = [
@@ -24,6 +24,11 @@ type Props = {
 export function AdminShell({ email, children }: Props) {
   const pathname = usePathname();
   const router = useRouter();
+  const navReady = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
 
@@ -57,7 +62,9 @@ export function AdminShell({ email, children }: Props) {
             <Link
               key={item.href}
               href={item.href}
-              aria-current={pathname === item.href ? "page" : undefined}
+              aria-current={
+                navReady && pathname === item.href ? "page" : undefined
+              }
             >
               {item.label}
             </Link>

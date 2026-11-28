@@ -2,14 +2,24 @@
  * Admin CMS end-to-end audit (API + Playwright public UI).
  * Uses qa-e2e-* slugs; cleans up created records.
  */
-import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
 import dotenv from "dotenv";
+import {
+  resolveQaBase,
+  loginSession,
+  verifyAdminSession,
+  newAuthenticatedContext,
+  waitForPortfolioNavigation,
+  goToPortfolioSection,
+  openAdminRoute,
+  apiFetch,
+  launchQaBrowser,
+} from "./qa-playwright-helpers.mjs";
 
 dotenv.config({ path: path.join(process.cwd(), ".env") });
 
-const BASE = process.env.QA_BASE_URL ?? "http://127.0.0.1:3010";
+const BASE = resolveQaBase(process.env.QA_BASE_URL);
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "admin@test.local";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "testpassword12";
 const OUT = "qa-admin-cms-e2e-report.json";
@@ -36,44 +46,8 @@ function setSection(name, key, value) {
   report.sections[name][key] = value;
 }
 
-async function loginCookieJar() {
-  const res = await fetch(`${BASE}/api/auth/login`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Origin: BASE,
-    },
-    body: JSON.stringify({
-      email: ADMIN_EMAIL,
-      password: ADMIN_PASSWORD,
-    }),
-  });
-  const setCookie = res.headers.getSetCookie?.() ?? [];
-  const raw = res.headers.get("set-cookie");
-  const cookies = setCookie.length ? setCookie : raw ? [raw] : [];
-  if (!res.ok) {
-    throw new Error(`Login failed ${res.status}: ${await res.text()}`);
-  }
-  return cookies.map((line) => line.split(";")[0]).join("; ");
-}
-
 async function api(cookie, method, url, body) {
-  const res = await fetch(`${BASE}${url}`, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      Origin: BASE,
-      ...(cookie ? { Cookie: cookie } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  let json;
-  try {
-    json = await res.json();
-  } catch {
-    json = { parseError: true };
-  }
-  return { status: res.status, ok: res.ok && json.ok !== false, json };
+  return apiFetch(BASE, cookie, method, url, body);
 }
 
 async function publicTechStack() {
@@ -91,7 +65,11 @@ async function main() {
   let catId;
   let skillId;
   try {
-    cookie = await loginCookieJar();
+    const session = await loginSession(BASE, ADMIN_EMAIL, ADMIN_PASSWORD);
+    cookie = session.cookieHeader;
+    if (!(await verifyAdminSession(BASE, cookie))) {
+      throw new Error("Session verification failed");
+    }
     setSection("Auth", "login", "PASS");
   } catch (e) {
     setSection("Auth", "login", `FAIL: ${e.message}`);
@@ -272,6 +250,47 @@ async function main() {
   });
   setSection("Global Settings", "update", settings.ok ? "PASS" : "FAIL");
 
+  const contactList = await api(cookie, "GET", "/api/contact", null);
+  const contactRowId = contactList.json?.data?.[0]?.id;
+  setSection(
+    "Contact",
+    "adminRead",
+    contactList.ok && contactRowId ? "PASS" : "FAIL",
+  );
+  if (contactRowId) {
+    const contactUp = await api(cookie, "PATCH", `/api/contact/${contactRowId}`, {
+      contactText: `QA E2E contact ${TS}`,
+    });
+    setSection("Contact", "adminUpdate", contactUp.ok ? "PASS" : "FAIL");
+  }
+  const contactBad = await api(cookie, "POST", "/api/contact", {});
+  setSection(
+    "Contact",
+    "adminValidation",
+    contactBad.status === 400 ? "PASS" : `FAIL ${contactBad.status}`,
+  );
+  const unauthContact = await api(null, "PATCH", `/api/contact/${contactRowId ?? "x"}`, {
+    contactText: "x",
+  });
+  setSection(
+    "Contact",
+    "unauthPatch",
+    unauthContact.status === 401 || unauthContact.status === 403 ? "PASS" : "FAIL",
+  );
+
+  const guestMessages = await api(null, "GET", "/api/contact/messages", null);
+  setSection(
+    "Messages",
+    "guestListDenied",
+    guestMessages.status === 401 || guestMessages.status === 403 ? "PASS" : "FAIL",
+  );
+  const msgList = await api(cookie, "GET", "/api/contact/messages", null);
+  setSection(
+    "Messages",
+    "adminList",
+    msgList.ok && Array.isArray(msgList.json?.data) ? "PASS" : "FAIL",
+  );
+
   // --- Security ---
   const unauth = await api(null, "PATCH", "/api/hero", { heading: "hack" });
   report.security.unauthHeroPatch = unauth.status === 401 || unauth.status === 403
@@ -291,7 +310,7 @@ async function main() {
   }
 
   // Playwright: public UI + admin UI
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchQaBrowser();
   const page = await browser.newPage();
 
   page.on("console", (msg) => {
@@ -304,19 +323,13 @@ async function main() {
   });
 
   await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 60_000 });
-  await page.waitForSelector("#dots .dot", { timeout: 60_000 });
-  await page.waitForTimeout(2500);
+  await waitForPortfolioNavigation(page);
   const heroVisible =
     (await page.content()).includes(heroHeading) ||
     (await page.getByText(heroHeading, { exact: false }).count()) > 0;
   setSection("Hero", "publicUI", heroVisible ? "PASS" : "FAIL");
 
-  // Skills section scroll
-  await page.evaluate(() => {
-    const h = window.visualViewport?.height ?? window.innerHeight;
-    window.scrollTo(0, h * 2);
-  });
-  await page.waitForTimeout(1500);
+  await goToPortfolioSection(page, 2);
   const skillsHeading = await page.locator(".skills-section").textContent();
   setSection(
     "Global Settings",
@@ -325,19 +338,20 @@ async function main() {
   );
 
   if (skillId) {
-    await page.reload({ waitUntil: "networkidle" });
-    await page.evaluate(() => {
-      const h = window.visualViewport?.height ?? window.innerHeight;
-      window.scrollTo(0, h * 2);
-    });
-    await page.waitForTimeout(2000);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await waitForPortfolioNavigation(page);
+    await goToPortfolioSection(page, 2);
     const expand = page
       .locator(".skills-card__expand, button")
       .filter({ hasText: /show all|view all/i })
       .first();
     if (await expand.isVisible().catch(() => false)) {
       await expand.click();
-      await page.waitForTimeout(800);
+      await page
+        .getByText(`${SKILL_NAME} Visible`, { exact: false })
+        .first()
+        .waitFor({ state: "visible", timeout: 15_000 })
+        .catch(() => {});
     }
     const skillTile = await page
       .getByText(`${SKILL_NAME} Visible`, { exact: false })
@@ -348,35 +362,31 @@ async function main() {
     setSection("Skills", "publicUI", skillTile ? "PASS" : "FAIL");
   }
 
-  // Admin UI login + skills page form
-  const adminContext = await browser.newContext();
+  const { context: adminContext } = await newAuthenticatedContext(
+    browser,
+    BASE,
+    ADMIN_EMAIL,
+    ADMIN_PASSWORD,
+  );
   const adminPage = await adminContext.newPage();
-  await adminPage.goto(`${BASE}/admin`, { waitUntil: "domcontentloaded" });
-  await adminPage.fill('input[type="email"]', ADMIN_EMAIL);
-  await adminPage.fill('input[type="password"]', ADMIN_PASSWORD);
-  await adminPage.getByRole("button", { name: /^sign in$/i }).click();
-  await adminPage
-    .getByRole("heading", { name: "Dashboard" })
-    .waitFor({ state: "visible", timeout: 20_000 });
+  await openAdminRoute(adminPage, BASE, "/admin/skills", { heading: "Skills" });
   setSection("Auth", "adminUI", "PASS");
 
   const widths = [1440, 1280, 1024, 768, 430, 390, 375, 320];
   for (const w of widths) {
     await adminPage.setViewportSize({ width: w, height: 900 });
     await adminPage.goto(`${BASE}/admin/skills`, { waitUntil: "domcontentloaded" });
-    await adminPage.waitForTimeout(400);
+    await adminPage
+      .getByRole("heading", { name: "Skills", level: 1 })
+      .waitFor({ state: "visible", timeout: 20_000 });
     const overflow = await adminPage.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 2,
     );
     report.responsive[w] = overflow ? "H_SCROLL" : "PASS";
   }
 
-  // Contact form
-  await page.evaluate(() => {
-    const h = window.visualViewport?.height ?? window.innerHeight;
-    window.scrollTo(0, h * 4);
-  });
-  await page.waitForSelector("#portfolio-name", { timeout: 30_000 });
+  await goToPortfolioSection(page, 4);
+  await page.locator("#portfolio-name").waitFor({ state: "visible", timeout: 30_000 });
   await page.fill("#portfolio-name", "QA E2E");
   await page.fill("#portfolio-email", "not-email");
   const bad = await page.evaluate(() =>

@@ -16,6 +16,22 @@ type Settings = {
   sectionLabels: Record<string, string> | null;
 };
 
+function settingsToForm(data: Settings) {
+  const labels = data.sectionLabels ?? {};
+  return {
+    siteName: data.siteName ?? "",
+    metaTitle: data.metaTitle ?? "",
+    metaDescription: data.metaDescription ?? "",
+    ogImageUrl: data.ogImageUrl ?? "",
+    faviconUrl: data.faviconUrl ?? "",
+    footerText: data.footerText ?? "",
+    copyrightText: data.copyrightText ?? "",
+    skillsHeading: labels.skillsHeading ?? "",
+    projectsHeading: labels.projectsHeading ?? "",
+    aboutHeading: labels.aboutHeading ?? "",
+  };
+}
+
 export function AdminSettingsPage() {
   const [form, setForm] = useState({
     siteName: "",
@@ -31,37 +47,38 @@ export function AdminSettingsPage() {
   });
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     void adminJson<Settings | null>("/api/portfolio-settings")
       .then((data) => {
-        if (!data) {
+        if (!active || !data) {
           return;
         }
-        const labels = data.sectionLabels ?? {};
-        setForm({
-          siteName: data.siteName ?? "",
-          metaTitle: data.metaTitle ?? "",
-          metaDescription: data.metaDescription ?? "",
-          ogImageUrl: data.ogImageUrl ?? "",
-          faviconUrl: data.faviconUrl ?? "",
-          footerText: data.footerText ?? "",
-          copyrightText: data.copyrightText ?? "",
-          skillsHeading: labels.skillsHeading ?? "",
-          projectsHeading: labels.projectsHeading ?? "",
-          aboutHeading: labels.aboutHeading ?? "",
-        });
+        setForm(settingsToForm(data));
       })
-      .catch((err) =>
-        setError(err instanceof AdminApiError ? err.message : "Load failed"),
-      );
+      .catch((err) => {
+        if (!active) {
+          return;
+        }
+        setError(err instanceof AdminApiError ? err.message : "Load failed");
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
     try {
-      await adminJson("/api/portfolio-settings", {
+      const saved = await adminJson<Settings | null>("/api/portfolio-settings", {
         method: "PATCH",
         body: JSON.stringify({
           siteName: form.siteName || null,
@@ -72,16 +89,29 @@ export function AdminSettingsPage() {
           footerText: form.footerText || null,
           copyrightText: form.copyrightText || null,
           sectionLabels: {
-            skillsHeading: form.skillsHeading || undefined,
-            projectsHeading: form.projectsHeading || undefined,
-            aboutHeading: form.aboutHeading || undefined,
+            ...(form.skillsHeading.trim()
+              ? { skillsHeading: form.skillsHeading.trim() }
+              : {}),
+            ...(form.projectsHeading.trim()
+              ? { projectsHeading: form.projectsHeading.trim() }
+              : {}),
+            ...(form.aboutHeading.trim()
+              ? { aboutHeading: form.aboutHeading.trim() }
+              : {}),
           },
         }),
       });
+      if (saved) {
+        setForm(settingsToForm(saved));
+      }
       setMessage("Settings saved. Refresh the public site to see label changes.");
     } catch (err) {
       setError(err instanceof AdminApiError ? err.message : "Save failed");
     }
+  }
+
+  if (loading) {
+    return <p className="admin-empty">Loading settings…</p>;
   }
 
   return (

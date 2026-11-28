@@ -2,14 +2,24 @@
  * Final CMS completion: Admin UI form workflows + public sync + screenshots.
  * Prerequisite: server on QA_BASE_URL (rebuild after code changes).
  */
-import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
 import dotenv from "dotenv";
+import {
+  resolveQaBase,
+  loginSession,
+  verifyAdminSession,
+  newAuthenticatedContext,
+  waitForPortfolioNavigation,
+  goToPortfolioSection,
+  openAdminRoute,
+  apiFetch,
+  launchQaBrowser,
+} from "./qa-playwright-helpers.mjs";
 
 dotenv.config({ path: path.join(process.cwd(), ".env") });
 
-const BASE = process.env.QA_BASE_URL ?? "http://127.0.0.1:3010";
+const BASE = resolveQaBase(process.env.QA_BASE_URL);
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "admin@test.local";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "testpassword12";
 const OUT = "qa-cms-completion-report.json";
@@ -24,61 +34,8 @@ function mark(section, op, status, detail) {
   matrix[section][op] = detail ? `${status}: ${detail}` : status;
 }
 
-async function loginCookieJar() {
-  const res = await fetch(`${BASE}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Origin: BASE },
-    body: JSON.stringify({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD }),
-  });
-  if (!res.ok) {
-    throw new Error(`Login failed ${res.status}`);
-  }
-  const setCookie = res.headers.getSetCookie?.() ?? [];
-  const raw = res.headers.get("set-cookie");
-  const cookies = setCookie.length ? setCookie : raw ? [raw] : [];
-  return cookies.map((line) => line.split(";")[0]).join("; ");
-}
-
 async function api(cookie, method, url, body) {
-  const res = await fetch(`${BASE}${url}`, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      Origin: BASE,
-      ...(cookie ? { Cookie: cookie } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  let json = {};
-  try {
-    json = await res.json();
-  } catch {
-    /* empty */
-  }
-  return { status: res.status, ok: res.ok && json.ok !== false, json };
-}
-
-async function adminLogin(page) {
-  await page.goto(`${BASE}/admin`, { waitUntil: "domcontentloaded", timeout: 60_000 });
-  await page.fill('input[type="email"]', ADMIN_EMAIL);
-  await page.fill('input[type="password"]', ADMIN_PASSWORD);
-  await page.getByRole("button", { name: /^sign in$/i }).click();
-  await page.getByRole("heading", { name: "Dashboard" }).waitFor({
-    state: "visible",
-    timeout: 25_000,
-  });
-}
-
-async function goToPortfolioSection(page, index) {
-  await page.waitForSelector("#dots .dot", { timeout: 60_000 });
-  const dot = page.locator("#dots .dot").nth(index);
-  await dot.click();
-  await page
-    .locator("#dots .dot.on")
-    .nth(0)
-    .waitFor({ state: "attached", timeout: 10_000 })
-    .catch(() => {});
-  await page.waitForTimeout(400);
+  return apiFetch(BASE, cookie, method, url, body);
 }
 
 async function scrollToSection(page, index) {
@@ -130,11 +87,20 @@ async function main() {
     security: {},
   };
 
-  const cookie = await loginCookieJar();
+  const session = await loginSession(BASE, ADMIN_EMAIL, ADMIN_PASSWORD);
+  const cookie = session.cookieHeader;
+  if (!(await verifyAdminSession(BASE, cookie))) {
+    throw new Error("Admin session verification failed");
+  }
   mark("Auth", "apiLogin", "PASS");
 
-  const browser = await chromium.launch({ headless: true });
-  const ctx = await browser.newContext();
+  const browser = await launchQaBrowser();
+  const { context: ctx } = await newAuthenticatedContext(
+    browser,
+    BASE,
+    ADMIN_EMAIL,
+    ADMIN_PASSWORD,
+  );
   const page = await ctx.newPage();
 
   page.on("console", (msg) => {
@@ -147,7 +113,8 @@ async function main() {
   });
 
   ensureShotDir();
-  await adminLogin(page);
+  await openAdminRoute(page, BASE, "/admin/hero", { selector: "#hero-heading" });
+  mark("Auth", "adminSessionUi", "PASS");
 
   report.heroCapabilities = {
     socialLinksAdmin: "NOT_IMPLEMENTED",
@@ -171,7 +138,6 @@ async function main() {
   const heroHighlights = "alpha, beta";
   const heroBtn = `UI CTA ${TS}`;
   const heroBtnHref = `https://example.com/ui-cta-${TS}`;
-  await page.goto(`${BASE}/admin/hero`, { waitUntil: "domcontentloaded" });
   await page.locator("#hero-heading").fill(heroHeading);
   await page.locator("#hero-title").fill(heroTitle);
   await page.locator("#hero-lead").fill(heroLead);
@@ -211,7 +177,7 @@ async function main() {
   mark("Hero", "apiAfterSave", heroApiOk ? "PASS" : "FAIL");
 
   await pub.goto(`${BASE}/?v=${TS}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
-  await pub.waitForSelector("#dots .dot", { timeout: 60_000 });
+  await waitForPortfolioNavigation(pub);
   await goToPortfolioSection(pub, 0);
   await pub.locator(".hero-section .glass-text-card__title").waitFor({
     state: "visible",
@@ -428,7 +394,9 @@ async function main() {
 
   const siteLabel = `UI Site ${TS}`;
   const skillsHeadingLabel = `Skills signoff ${TS}`;
-  await page.goto(`${BASE}/admin/settings`, { waitUntil: "domcontentloaded" });
+  await openAdminRoute(page, BASE, "/admin/settings", {
+    selector: '[data-testid="settings-siteName"]',
+  });
   await page.getByTestId("settings-siteName").fill(siteLabel);
   await page.getByTestId("settings-skillsHeading").fill(skillsHeadingLabel);
   const settingsPatch = page.waitForResponse(
@@ -441,7 +409,13 @@ async function main() {
     "savePatch",
     settingsRes.status() === 200 ? "PASS" : `FAIL status ${settingsRes.status()}`,
   );
+  const settingsReloadGet = page.waitForResponse(
+    (r) =>
+      r.url().includes("/api/portfolio-settings") && r.request().method() === "GET",
+    { timeout: 30_000 },
+  );
   await page.reload({ waitUntil: "domcontentloaded" });
+  await settingsReloadGet;
   await page.getByTestId("settings-siteName").waitFor({ state: "visible" });
   let sitePersist = false;
   let skillsPersist = false;
@@ -458,10 +432,11 @@ async function main() {
   mark("Settings", "adminPersist", sitePersist && skillsPersist ? "PASS" : "FAIL");
 
   await pub.goto(`${BASE}/?settings=${TS}`, { waitUntil: "domcontentloaded" });
+  await waitForPortfolioNavigation(pub);
   await goToPortfolioSection(pub, 2);
   const settingsPub = await pub
-    .locator(".skills-section")
-    .getByText(skillsHeadingLabel, { exact: false })
+    .locator(".skills-section .skills-card__title")
+    .filter({ hasText: skillsHeadingLabel })
     .waitFor({ state: "visible", timeout: 30_000 })
     .then(() => true)
     .catch(() => false);

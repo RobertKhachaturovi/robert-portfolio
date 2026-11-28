@@ -8,7 +8,6 @@ type Bucket = {
 const buckets = new Map<string, Bucket>();
 
 const MAX_FAILURES = 5;
-const WINDOW_MS = 15 * 60 * 1000;
 const BLOCK_MS = 15 * 60 * 1000;
 
 function normalizeKey(email: string): string {
@@ -28,7 +27,7 @@ export function checkLoginRateLimit(email: string): { allowed: boolean } {
     return { allowed: false };
   }
 
-  if (now - (bucket.blockedUntil - BLOCK_MS) > WINDOW_MS) {
+  if (bucket.blockedUntil > 0 && now >= bucket.blockedUntil) {
     buckets.delete(key);
     return { allowed: true };
   }
