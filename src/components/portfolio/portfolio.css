@@ -1536,7 +1536,8 @@
 }
 
 .portfolio-root .hero-section .glass-text-card__title {
-  font-size: clamp(2.15rem, 6.2vw, 4.2rem);
+  /* Desktop: ~24% smaller than before so the split surname fits the 500px hero card */
+  font-size: clamp(1.85rem, 4.75vw, 3.2rem);
 }
 
 .portfolio-root .about-section .glass-text-card__title {
