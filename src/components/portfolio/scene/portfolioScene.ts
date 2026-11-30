@@ -3,6 +3,15 @@ import {
   PORTFOLIO_PALETTE,
   PORTFOLIO_SECTION_COUNT,
 } from "@/lib/portfolio/config";
+import {
+  getContactKeyboardSectionLock,
+  releaseContactKeyboardLockIfScrolledAway,
+} from "@/lib/portfolio/contact-keyboard-scroll";
+import {
+  getRenderViewportSize,
+  getScrollSectionHeightPx,
+} from "@/lib/portfolio/section-height";
+import { scrollToSection } from "@/lib/portfolio/scroll-to-section";
 
 export interface MountPortfolioSceneOptions {
   canvas: HTMLCanvasElement;
@@ -63,20 +72,12 @@ export function mountPortfolioScene(
   const N = PORTFOLIO_SECTION_COUNT;
   const PAL = PORTFOLIO_PALETTE;
 
-  function layoutViewport() {
-    const vv = window.visualViewport;
-    return {
-      width: vv?.width ?? window.innerWidth,
-      height: vv?.height ?? window.innerHeight,
-    };
-  }
-
   function sectionHeight() {
-    return layoutViewport().height;
+    return getScrollSectionHeightPx();
   }
 
   function isPhoneLayout() {
-    return layoutViewport().width < 640;
+    return getRenderViewportSize().width < 640;
   }
 
   function isLowEndDevice() {
@@ -92,19 +93,29 @@ export function mountPortfolioScene(
     return memory !== undefined && memory <= 4;
   }
 
+  let lastSpacerSectionHeight = sectionHeight();
+
   function updateSpacerHeight() {
-    spacer.style.height = `${N * sectionHeight()}px`;
+    const newH = sectionHeight();
+    const prevH = lastSpacerSectionHeight;
+    if (prevH > 0 && Math.abs(newH - prevH) >= 1) {
+      const index = Math.max(
+        0,
+        Math.min(N - 1, Math.round(window.scrollY / prevH)),
+      );
+      spacer.style.height = `${N * newH}px`;
+      window.scrollTo({ top: index * newH, behavior: "auto" });
+    } else {
+      spacer.style.height = `${N * newH}px`;
+    }
+    lastSpacerSectionHeight = newH;
   }
 
   updateSpacerHeight();
 
   dots.forEach((b, i) => {
     b.onclick = () => {
-      const y = i * sectionHeight();
-      const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      window.scrollTo({ top: y, behavior: reducedMotion ? "auto" : "smooth" });
+      scrollToSection(i);
     };
   });
 
@@ -769,8 +780,9 @@ export function mountPortfolioScene(
 
   let asp = 1,
     ax = 4.5;
-  let lastLayoutWidth = 0;
-  let lastLayoutHeight = 0;
+  let lastRenderWidth = 0;
+  let lastRenderHeight = 0;
+  let lastScrollSectionHeight = 0;
 
   function updateCamera(w: number, h: number) {
     asp = w / h;
@@ -801,22 +813,34 @@ export function mountPortfolioScene(
   }
 
   function resize(force = false) {
-    const { width: w, height: h } = layoutViewport();
-    const widthChanged = Math.abs(w - lastLayoutWidth) >= 1;
-    const heightChanged = Math.abs(h - lastLayoutHeight) >= 1;
+    const { width: w, height: h } = getRenderViewportSize();
+    const scrollH = getScrollSectionHeightPx();
+    const widthChanged = Math.abs(w - lastRenderWidth) >= 1;
+    const scrollHeightChanged = Math.abs(scrollH - lastScrollSectionHeight) >= 1;
 
-    if (!force && !widthChanged && heightChanged) {
-      lastLayoutHeight = h;
+    if (
+      !force &&
+      !widthChanged &&
+      !scrollHeightChanged &&
+      Math.abs(h - lastRenderHeight) < 1
+    ) {
+      return;
+    }
+
+    lastRenderWidth = w;
+    lastRenderHeight = h;
+
+    if (force || widthChanged || scrollHeightChanged) {
+      lastScrollSectionHeight = scrollH;
+      renderer.setPixelRatio(pixelRatioCap());
+      renderer.setSize(w, h, false);
+      updateCamera(w, h);
       updateSpacerHeight();
       return;
     }
 
-    lastLayoutWidth = w;
-    lastLayoutHeight = h;
     renderer.setPixelRatio(pixelRatioCap());
     renderer.setSize(w, h, false);
-    updateCamera(w, h);
-    updateSpacerHeight();
   }
 
   function onViewportChange() {
@@ -922,8 +946,17 @@ export function mountPortfolioScene(
     const t = clock.getElapsedTime();
     if (t0 === null) t0 = t;
     const it = t - t0;
+    const sectionH = sectionHeight();
+    releaseContactKeyboardLockIfScrolledAway(
+      window.scrollY,
+      sectionH,
+      N - 1,
+    );
+    const scrollLock = getContactKeyboardSectionLock();
     const target = unlocked
-      ? Math.min(N - 1, Math.max(0, window.scrollY / sectionHeight()))
+      ? scrollLock !== null
+        ? scrollLock
+        : Math.min(N - 1, Math.max(0, window.scrollY / sectionH))
       : 0;
     cur += (target - cur) * 0.015;
     const dc = cur - prev;

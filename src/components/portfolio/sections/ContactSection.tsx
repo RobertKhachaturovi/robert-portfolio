@@ -1,6 +1,9 @@
 "use client";
 
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { PORTFOLIO_SECTION_COUNT } from "@/lib/portfolio/config";
+import { setContactKeyboardSectionLock } from "@/lib/portfolio/contact-keyboard-scroll";
+import { getScrollSectionHeightPx } from "@/lib/portfolio/section-height";
 import {
   ContactChatIcon,
   ContactChevronRightIcon,
@@ -34,7 +37,61 @@ export function ContactSection({ contact }: Props) {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const honeypotRef = useRef<HTMLInputElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const [formState, setFormState] = useState<FormState>("idle");
+
+  const contactSectionIndex = PORTFOLIO_SECTION_COUNT - 1;
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) {
+      return;
+    }
+
+    const isFormField = (node: EventTarget | null): node is HTMLInputElement | HTMLTextAreaElement =>
+      node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement;
+
+    const isEditableField = (node: EventTarget | null) =>
+      isFormField(node) && root.contains(node) && !node.closest(".hp");
+
+    const onFocusIn = (event: FocusEvent) => {
+      if (!isEditableField(event.target)) {
+        return;
+      }
+      window.clearTimeout(unlockTimer);
+      setContactKeyboardSectionLock(contactSectionIndex);
+      const top = contactSectionIndex * getScrollSectionHeightPx();
+      if (Math.abs(window.scrollY - top) > 2) {
+        window.scrollTo({ top, behavior: "auto" });
+      }
+    };
+
+    let unlockTimer: number | undefined;
+
+    const onFocusOut = (event: FocusEvent) => {
+      if (isEditableField(event.relatedTarget)) {
+        return;
+      }
+      window.clearTimeout(unlockTimer);
+      unlockTimer = window.setTimeout(() => {
+        const active = document.activeElement;
+        if (isEditableField(active)) {
+          return;
+        }
+        setContactKeyboardSectionLock(null);
+      }, 200);
+    };
+
+    root.addEventListener("focusin", onFocusIn);
+    root.addEventListener("focusout", onFocusOut);
+
+    return () => {
+      window.clearTimeout(unlockTimer);
+      root.removeEventListener("focusin", onFocusIn);
+      root.removeEventListener("focusout", onFocusOut);
+      setContactKeyboardSectionLock(null);
+    };
+  }, [contactSectionIndex]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -120,6 +177,7 @@ export function ContactSection({ contact }: Props) {
 
   return (
     <section
+      ref={sectionRef}
       className="contact-section"
       aria-label={PORTFOLIO_LABELS.contactHeading}
     >
