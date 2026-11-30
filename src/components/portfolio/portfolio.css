@@ -1541,7 +1541,7 @@
 }
 
 .portfolio-root .about-section .glass-text-card__title {
-  font-size: clamp(2rem, 5.4vw, 3.6rem);
+  font-size: clamp(1.85rem, 4.75vw, 3.2rem);
 }
 
 @supports (hyphens: auto) {
