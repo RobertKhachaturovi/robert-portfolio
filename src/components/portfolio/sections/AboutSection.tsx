@@ -21,7 +21,7 @@ export function AboutSection({ about }: Props) {
       pillLabel={pillLabel}
       heading={about.displayName || labels.aboutHeading}
       headingAs="h2"
-      splitName={Boolean(about.displayName)}
+      splitName={false}
     >
       {about.blocks.length > 0
         ? about.blocks.map((block) => (
