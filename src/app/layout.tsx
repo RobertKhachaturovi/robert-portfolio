@@ -4,7 +4,7 @@ import "./globals.css";
 
 const siteUrl = getSiteUrl();
 
-const faviconAsset = "/Neon Cosmic R.K. Developer Header.png";
+const faviconAsset = "/rk-favicon.png";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
