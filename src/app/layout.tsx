@@ -4,8 +4,14 @@ import "./globals.css";
 
 const siteUrl = getSiteUrl();
 
+const faviconAsset = "/Neon Cosmic R.K. Developer Header.png";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  icons: {
+    icon: [{ url: faviconAsset, type: "image/png" }],
+    apple: faviconAsset,
+  },
   title: {
     default: "Portfolio",
     template: "%s | Portfolio",
