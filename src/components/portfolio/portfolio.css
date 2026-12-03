@@ -99,6 +99,14 @@
 .portfolio-root .p.p--hero,
 .portfolio-root .p.p--about {
   --portfolio-panel-pad: 0;
+  height: auto;
+  max-height: min(70dvh, 640px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  align-self: flex-start;
+  overscroll-behavior: none;
 }
 
 .portfolio-root .p.p--hero {
@@ -108,12 +116,13 @@
 
 .portfolio-root .p.p--about {
   width: min(600px, calc(100vw - max(6vw, 24px) * 2));
-  height: auto;
-  max-height: min(70dvh, 640px);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-self: flex-start;
+}
+
+.portfolio-root .p.p--hero .hero-section.glass-text-card,
+.portfolio-root .p.p--about .about-section.glass-text-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
 }
 
 .portfolio-root h1,
@@ -1569,43 +1578,50 @@
   gap: 0.85rem;
 }
 
+/* Hero + About: fixed card chrome; scroll only in __body. */
+.portfolio-root .hero-section.glass-text-card,
 .portfolio-root .about-section {
   display: flex;
   flex-direction: column;
   flex: 0 1 auto;
   min-height: 0;
   width: 100%;
-  height: auto;
   max-height: min(70dvh, 640px);
+  overflow: hidden;
 }
 
+.portfolio-root .hero-section .glass-text-card__surface,
 .portfolio-root .about-section .glass-text-card__surface {
   display: flex;
   flex-direction: column;
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-height: 0;
-  height: auto;
-  max-height: inherit;
+  max-height: 100%;
   border-radius: var(--portfolio-glass-radius);
   overflow: hidden;
 }
 
+.portfolio-root .hero-section .glass-text-card__content,
 .portfolio-root .about-section .glass-text-card__content {
   display: flex;
   flex-direction: column;
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-height: 0;
-  max-height: inherit;
+  max-height: 100%;
   overflow: hidden;
   border-radius: calc(var(--portfolio-glass-radius) - var(--portfolio-glass-border));
 }
 
+.portfolio-root .hero-section .glass-text-card__pill,
+.portfolio-root .hero-section .glass-text-card__title,
+.portfolio-root .hero-section .glass-text-card__title-rule,
 .portfolio-root .about-section .glass-text-card__pill,
 .portfolio-root .about-section .glass-text-card__title,
 .portfolio-root .about-section .glass-text-card__title-rule {
   flex-shrink: 0;
 }
 
+.portfolio-root .hero-section .glass-text-card__body,
 .portfolio-root .about-section .glass-text-card__body {
   flex: 1 1 auto;
   min-height: 0;
@@ -1617,21 +1633,27 @@
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--portfolio-accent) 45%, transparent)
     transparent;
+  scrollbar-gutter: stable;
+  padding-right: 0.15rem;
 }
 
+.portfolio-root .hero-section .glass-text-card__body::-webkit-scrollbar,
 .portfolio-root .about-section .glass-text-card__body::-webkit-scrollbar {
   width: 6px;
 }
 
+.portfolio-root .hero-section .glass-text-card__body::-webkit-scrollbar-track,
 .portfolio-root .about-section .glass-text-card__body::-webkit-scrollbar-track {
   background: transparent;
 }
 
+.portfolio-root .hero-section .glass-text-card__body::-webkit-scrollbar-thumb,
 .portfolio-root .about-section .glass-text-card__body::-webkit-scrollbar-thumb {
   border-radius: 999px;
   background: color-mix(in srgb, var(--portfolio-accent) 42%, rgba(255, 255, 255, 0.28));
 }
 
+.portfolio-root .hero-section .glass-text-card__text,
 .portfolio-root .about-section .glass-text-card__text {
   overflow-wrap: anywhere;
 }
@@ -1678,6 +1700,10 @@
 .portfolio-root .glass-text-card__scroll-text {
   padding-top: 0.35rem;
   max-width: 22rem;
+}
+
+.portfolio-root .glass-text-card__scroll--in-body {
+  flex-shrink: 0;
 }
 
 @media (max-width: 1024px) {
@@ -1752,6 +1778,7 @@
     width: min(calc(100vw - 3.75rem), 400px);
   }
 
+  .portfolio-root .p.p--hero,
   .portfolio-root .p.p--about {
     height: auto;
     max-height: min(
@@ -1762,10 +1789,25 @@
     );
   }
 
-  .portfolio-root .about-section,
+  .portfolio-root .p.p--hero .hero-section.glass-text-card,
+  .portfolio-root .p.p--about .about-section.glass-text-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+  }
+
+  .portfolio-root .hero-section .glass-text-card__surface,
   .portfolio-root .about-section .glass-text-card__surface,
+  .portfolio-root .hero-section .glass-text-card__content,
   .portfolio-root .about-section .glass-text-card__content {
-    max-height: inherit;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+  }
+
+  .portfolio-root .hero-section .glass-text-card__body,
+  .portfolio-root .about-section .glass-text-card__body {
+    scroll-padding-bottom: 0.35rem;
   }
 
   .portfolio-root .p {
@@ -2349,6 +2391,7 @@
     animation: none;
   }
 
+  .portfolio-root .hero-section .glass-text-card__body,
   .portfolio-root .about-section .glass-text-card__body {
     scroll-behavior: auto;
   }

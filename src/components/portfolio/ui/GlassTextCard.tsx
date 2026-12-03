@@ -68,9 +68,23 @@ export function GlassTextCard({
           </HeadingTag>
           <span className="glass-text-card__title-rule" aria-hidden="true" />
 
-          {children ? <div className="glass-text-card__body">{children}</div> : null}
-
-          {footerHint ? (
+          {children ? (
+            <div className="glass-text-card__body">
+              {children}
+              {footerHint ? (
+                <p className="glass-text-card__scroll glass-text-card__scroll--in-body">
+                  <span className="glass-text-card__scroll-icon">
+                    {footerScrollDirection === "up" ? (
+                      <ScrollUpIcon />
+                    ) : (
+                      <ScrollDownIcon />
+                    )}
+                  </span>
+                  <span className="glass-text-card__scroll-text">{footerHint}</span>
+                </p>
+              ) : null}
+            </div>
+          ) : footerHint ? (
             <p className="glass-text-card__scroll">
               <span className="glass-text-card__scroll-icon">
                 {footerScrollDirection === "up" ? <ScrollUpIcon /> : <ScrollDownIcon />}
