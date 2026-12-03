@@ -362,11 +362,202 @@
 }
 
 .portfolio-root .skills-card__filters {
+  position: relative;
+  z-index: 4;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
+  flex-direction: column;
   margin-bottom: 0.65rem;
   flex-shrink: 0;
+}
+
+.portfolio-root .skills-card__filter-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.85;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+}
+
+.portfolio-root .skills-category-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.portfolio-root .skills-category-dropdown__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  border: var(--portfolio-glass-muted-border);
+  background: var(--portfolio-glass-muted-bg);
+  color: #fff;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.portfolio-root .skills-category-dropdown--open .skills-category-dropdown__trigger,
+.portfolio-root .skills-category-dropdown__trigger:hover {
+  border: var(--portfolio-glass-pill-border);
+  background: var(--portfolio-glass-pill-bg);
+}
+
+.portfolio-root .skills-category-dropdown__trigger:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.portfolio-root .skills-category-dropdown__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.portfolio-root .skills-category-dropdown__chev {
+  flex-shrink: 0;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.15rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 220ms ease;
+  opacity: 0.9;
+}
+
+.portfolio-root .skills-category-dropdown--open .skills-category-dropdown__chev {
+  transform: rotate(225deg);
+}
+
+.portfolio-root .skills-category-dropdown__panel {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  right: 0;
+  z-index: 6;
+  margin: 0;
+  padding: 0.35rem;
+  border-radius: calc(var(--portfolio-glass-radius) * 0.55);
+  border: var(--portfolio-glass-muted-border);
+  background: var(--portfolio-glass-inner);
+  backdrop-filter: var(--portfolio-glass-inner-blur);
+  -webkit-backdrop-filter: var(--portfolio-glass-inner-blur);
+  box-shadow: var(--portfolio-glass-shadow);
+  max-height: min(14rem, 42dvh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: top center;
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease,
+    visibility 0ms linear 200ms;
+}
+
+.portfolio-root .skills-category-dropdown--open .skills-category-dropdown__panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease,
+    visibility 0ms;
+}
+
+.portfolio-root .skills-category-dropdown__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.portfolio-root .skills-category-dropdown__item {
+  margin: 0;
+}
+
+.portfolio-root .skills-category-dropdown__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.portfolio-root .skills-category-dropdown__option:hover,
+.portfolio-root .skills-category-dropdown__option:focus-visible {
+  border: var(--portfolio-glass-muted-border);
+  background: var(--portfolio-glass-muted-bg);
+  outline: none;
+}
+
+.portfolio-root .skills-category-dropdown__option--selected {
+  border: var(--portfolio-glass-pill-border);
+  background: var(--portfolio-glass-pill-bg);
+  color: #fff;
+}
+
+.portfolio-root .skills-category-dropdown__option--selected:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.portfolio-root .skills-category-dropdown__option-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.portfolio-root .skills-category-dropdown__check {
+  flex-shrink: 0;
+  width: 0.55rem;
+  height: 0.3rem;
+  margin-right: 0.1rem;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg) translateY(-1px);
+  opacity: 0.95;
 }
 
 .portfolio-root .skills-card__scroll {

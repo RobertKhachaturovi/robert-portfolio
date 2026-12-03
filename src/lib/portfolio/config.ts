@@ -10,6 +10,7 @@ export const PORTFOLIO_LABELS = {
   skillsOf: "of",
   skillsLabel: "skills",
   skillsFilterAll: "All",
+  skillsFilterCategory: "Category",
   projectsHeading: "Projects",
   projectsSubtitle: "Some of my recent work",
   projectsViewAll: "View all projects",

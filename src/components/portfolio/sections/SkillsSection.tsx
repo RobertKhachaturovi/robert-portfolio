@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import { SkillTile } from "@/components/portfolio/ui/SkillTile";
+import { SkillsCategoryDropdown } from "@/components/portfolio/ui/SkillsCategoryDropdown";
 import { ChevronDownIcon, CodeIcon } from "@/components/portfolio/ui/portfolio-icons";
 import { usePortfolioLabels } from "@/components/portfolio/PortfolioLabelsContext";
 import type { PortfolioSkillsData, PortfolioSkillItem } from "@/lib/portfolio/types";
@@ -38,7 +39,7 @@ export function SkillsSection({ skills }: Props) {
   const PORTFOLIO_LABELS = usePortfolioLabels();
   const baseId = useId();
   const headerId = `${baseId}-skills-title`;
-  const filterId = `${baseId}-skills-filters`;
+  const filterRegionId = `${baseId}-skills-filter-region`;
   const bodyId = `${baseId}-skills-body`;
   const [filter, setFilter] = useState<FilterKey>("all");
   const [expanded, setExpanded] = useState(true);
@@ -123,38 +124,21 @@ export function SkillsSection({ skills }: Props) {
           aria-hidden={!expanded}
           inert={!expanded ? true : undefined}
         >
-          <div
-            id={filterId}
-            className="skills-card__filters"
-            role="tablist"
-            aria-labelledby={headerId}
-          >
-            {tabs.map((tab) => {
-              const active = filter === tab.key;
-
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  className={
-                    active
-                      ? "skills-filter skills-filter--active"
-                      : "skills-filter"
-                  }
-                  onClick={() => setFilter(tab.key)}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+          <div className="skills-card__filters">
+            <SkillsCategoryDropdown
+              options={tabs.map((tab) => ({ key: tab.key, label: tab.label }))}
+              value={filter}
+              categoryLabel={PORTFOLIO_LABELS.skillsFilterCategory}
+              labelledBy={headerId}
+              onChange={(key) => setFilter(key as FilterKey)}
+            />
           </div>
 
           <div
+            id={filterRegionId}
             className="skills-card__scroll"
-            role="tabpanel"
-            aria-labelledby={filterId}
+            role="region"
+            aria-labelledby={headerId}
           >
             <div className="skills-card__grid">
               {filtered.map((skill) => (
