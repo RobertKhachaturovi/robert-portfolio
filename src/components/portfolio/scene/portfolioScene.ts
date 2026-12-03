@@ -11,6 +11,7 @@ import {
   getRenderViewportSize,
   getScrollSectionHeightPx,
 } from "@/lib/portfolio/section-height";
+import { mountSectionScrollGestures } from "@/lib/portfolio/section-scroll-gesture";
 import { scrollToSection } from "@/lib/portfolio/scroll-to-section";
 
 export interface MountPortfolioSceneOptions {
@@ -873,6 +874,11 @@ export function mountPortfolioScene(
     unlocked = false,
     dustDone = false,
     lp = 0;
+  const disposeSectionScrollGestures = mountSectionScrollGestures({
+    sectionCount: N,
+    getSectionHeight: sectionHeight,
+    isActive: () => unlocked,
+  });
   applyIntroScrollLock(true);
   const flames: THREE.Group[] = [];
   [-1, 1].forEach((s) => {
@@ -1161,5 +1167,6 @@ export function mountPortfolioScene(
     dots.forEach((b) => {
       b.onclick = null;
     });
+    disposeSectionScrollGestures();
   };
 }
