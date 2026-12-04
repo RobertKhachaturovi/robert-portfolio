@@ -11,6 +11,10 @@ import {
   getRenderViewportSize,
   getScrollSectionHeightPx,
 } from "@/lib/portfolio/section-height";
+import {
+  patchHeroWelcomeSync,
+  resetHeroWelcomeSync,
+} from "@/lib/portfolio/hero-welcome-sync";
 import { mountSectionScrollGestures } from "@/lib/portfolio/section-scroll-gesture";
 import { scrollToSection } from "@/lib/portfolio/scroll-to-section";
 
@@ -817,7 +821,8 @@ export function mountPortfolioScene(
     const { width: w, height: h } = getRenderViewportSize();
     const scrollH = getScrollSectionHeightPx();
     const widthChanged = Math.abs(w - lastRenderWidth) >= 1;
-    const scrollHeightChanged = Math.abs(scrollH - lastScrollSectionHeight) >= 1;
+    const scrollHeightChanged =
+      Math.abs(scrollH - lastScrollSectionHeight) >= 1;
 
     if (
       !force &&
@@ -938,6 +943,8 @@ export function mountPortfolioScene(
     u.s = size;
   }
   const clock = new THREE.Clock();
+  const welcomeHead = new THREE.Vector3();
+  const welcomeScreen = new THREE.Vector3();
   let rafId = 0;
   let disposed = false;
   let frameLoopActive = false;
@@ -953,11 +960,7 @@ export function mountPortfolioScene(
     if (t0 === null) t0 = t;
     const it = t - t0;
     const sectionH = sectionHeight();
-    releaseContactKeyboardLockIfScrolledAway(
-      window.scrollY,
-      sectionH,
-      N - 1,
-    );
+    releaseContactKeyboardLockIfScrolledAway(window.scrollY, sectionH, N - 1);
     const scrollLock = getContactKeyboardSectionLock();
     const target = unlocked
       ? scrollLock !== null
@@ -1019,6 +1022,8 @@ export function mountPortfolioScene(
                 ? 1 - (wt - 2.6) / 0.4
                 : 0) *
         (1 - amp);
+    const introWaveComplete = k >= 1 && wt >= 3;
+    const heroGate = introWaveComplete ? Math.min(1, (wt - 3) / 0.55) : 0;
     limbs.forEach((l) => {
       l.leg.rotation.z = sw * 0.55 * amp * l.s + 0.2 * pose * l.s;
       l.arm.rotation.z =
@@ -1098,7 +1103,8 @@ export function mountPortfolioScene(
 
     panels.forEach((p, i) => {
       const d = i - cur;
-      const op = Math.max(0, 1 - Math.abs(d) * 1.8) * gate;
+      const sectionGate = i === 0 ? heroGate : gate;
+      const op = Math.max(0, 1 - Math.abs(d) * 1.8) * sectionGate;
       const translateX = d * 16;
       const opKey = Math.round(op * 120) / 120;
       const txKey = Math.round(translateX * 8) / 8;
@@ -1137,6 +1143,35 @@ export function mountPortfolioScene(
       dotsNav.style.opacity = String(gate);
     }
 
+    if (cur < 0.55 && wt >= 0 && wt < 3 + 0.85) {
+      welcomeHead.set(0, 2.55, 0);
+      B.localToWorld(welcomeHead);
+      welcomeScreen.copy(welcomeHead).project(camera);
+      const { width: vw, height: vh } = getRenderViewportSize();
+      const sx = (welcomeScreen.x * 0.5 + 0.5) * vw;
+      const sy = (-welcomeScreen.y * 0.5 + 0.5) * vh;
+      const offsetPx = 50;
+      patchHeroWelcomeSync({
+        screenX: sx,
+        screenY: sy - offsetPx,
+        wt,
+        w,
+        section: cur,
+        heroGate,
+        sceneTime: t,
+      });
+    } else {
+      patchHeroWelcomeSync({
+        screenX: -9999,
+        screenY: -9999,
+        wt: -1,
+        w: 0,
+        section: cur,
+        heroGate,
+        sceneTime: t,
+      });
+    }
+
     renderer.render(scene, camera);
     rafId = requestAnimationFrame(frame);
   }
@@ -1158,6 +1193,7 @@ export function mountPortfolioScene(
     window.removeEventListener("orientationchange", onViewportChange);
     window.visualViewport?.removeEventListener("resize", onViewportChange);
     applyIntroScrollLock(false);
+    resetHeroWelcomeSync();
     disposeObject3D(scene);
     gm.dispose();
     OUT.dispose();

@@ -2603,3 +2603,102 @@
   padding: 2rem;
   text-align: center;
 }
+
+.hero-welcome-arc {
+  position: fixed;
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-welcome-arc__inner {
+  width: min(100vw, 640px);
+  transform: translate(-50%, -100%);
+  overflow: visible;
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hero-welcome-arc__inner {
+    width: min(94vw, 680px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-welcome-arc__inner {
+    width: min(88vw, 900px);
+  }
+}
+
+.hero-welcome-arc__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 12px rgba(180, 240, 255, 0.8));
+}
+
+.hero-welcome-arc__text {
+  font-family: var(--font-portfolio-fredoka), "Fredoka", "Nunito", system-ui,
+    sans-serif;
+  font-size: clamp(25px, 7.9vw, 33px);
+  font-weight: 700;
+  letter-spacing: 0.028em;
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hero-welcome-arc__text {
+    font-size: clamp(23px, 4.5vw, 29px);
+  }
+}
+
+.hero-welcome-arc__text--stroke {
+  fill: none;
+  stroke: #2a1458;
+  stroke-width: 6.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  paint-order: stroke;
+}
+
+.hero-welcome-arc__text--fill {
+  stroke: rgba(255, 255, 255, 0.72);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  paint-order: stroke fill;
+}
+
+@media (min-width: 1024px) {
+  .hero-welcome-arc__text {
+    font-size: clamp(26px, 2.1vw, 34px);
+    letter-spacing: 0.04em;
+  }
+
+  .hero-welcome-arc__text--stroke {
+    stroke-width: 6;
+  }
+
+  .hero-welcome-arc__text--fill {
+    stroke-width: 1.45;
+  }
+}
+
+.hero-welcome-arc__char {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.hero-welcome-arc--float {
+  animation: hero-welcome-float 3.2s ease-in-out infinite;
+}
+
+@keyframes hero-welcome-float {
+  0%,
+  100% {
+    margin-top: 0;
+  }
+
+  50% {
+    margin-top: -3px;
+  }
+}

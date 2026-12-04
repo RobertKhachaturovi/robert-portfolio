@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { HeroWelcomeArc } from "@/components/portfolio/ui/HeroWelcomeArc";
 import { Panels } from "@/components/portfolio/ui/Panels";
 import { Navigation } from "@/components/portfolio/ui/Navigation";
 import { loadPortfolioScene } from "@/components/portfolio/scene/loadPortfolioScene";
@@ -93,6 +94,7 @@ export function Portfolio({ initialData }: Props) {
   return (
     <>
       <canvas ref={canvasRef} className="portfolio-canvas" id="c" />
+      <HeroWelcomeArc />
       <div ref={spacerRef} id="spacer" />
       <Panels data={initialData} panelRefs={panelRefs} />
       <Navigation dotRefs={dotRefs} navRef={dotsNavRef} />
