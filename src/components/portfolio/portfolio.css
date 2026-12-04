@@ -2640,7 +2640,7 @@
 .hero-welcome-arc__text {
   font-family: var(--font-portfolio-fredoka), "Fredoka", "Nunito", system-ui,
     sans-serif;
-  font-size: clamp(25px, 7.9vw, 33px);
+  font-size: clamp(35px, 7.9vw, 33px);
   font-weight: 700;
   letter-spacing: 0.028em;
 }
@@ -2693,6 +2693,7 @@
 }
 
 @keyframes hero-welcome-float {
+
   0%,
   100% {
     margin-top: 0;
