@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { usePortfolioLabels } from "@/components/portfolio/PortfolioLabelsContext";
-import { AboutSectionPhoto } from "@/components/portfolio/sections/AboutSectionPhoto";
+import { AboutSectionPhotoEntrance } from "@/components/portfolio/sections/AboutSectionPhotoEntrance";
 import { GlassTextCard } from "@/components/portfolio/ui/GlassTextCard";
 import { highlightTermsInText } from "@/lib/portfolio/text-highlight";
 import type { PortfolioAbout } from "@/lib/portfolio/types";
@@ -24,7 +24,9 @@ export function AboutSection({ about }: Props) {
       headingAs="h2"
       splitName={false}
       bodyAside={
-        <AboutSectionPhoto alt={about.displayName || labels.aboutHeading} />
+        <AboutSectionPhotoEntrance
+          alt={about.displayName || labels.aboutHeading}
+        />
       }
     >
       <div className="about-section__copy">

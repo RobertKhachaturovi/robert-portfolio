@@ -1887,11 +1887,38 @@
   hyphens: auto;
 }
 
+.portfolio-root .about-section__photo-entrance {
+  position: relative;
+  width: min(40vw, 132px);
+  flex-shrink: 0;
+}
+
+.portfolio-root .about-section__photo-slot {
+  width: 100%;
+  aspect-ratio: 1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .portfolio-root .about-section__photo-frame {
   width: min(40vw, 132px);
   border-radius: calc(var(--portfolio-glass-radius) * 0.72);
   padding: var(--portfolio-glass-border);
   background: var(--portfolio-glass-gradient);
+}
+
+.portfolio-root .about-section__photo-frame--hidden-in-slot {
+  visibility: hidden;
+}
+
+.portfolio-root .about-section__photo-frame--flying {
+  visibility: visible;
+  will-change: transform;
+}
+
+.portfolio-root .about-section__photo-frame--flying .about-section__photo-inner {
+  width: 100%;
+  height: 100%;
 }
 
 .portfolio-root .about-section__photo-inner {
@@ -1911,6 +1938,20 @@
 }
 
 @media (min-width: 641px) {
+  .portfolio-root .about-section__photo-entrance {
+    width: 100%;
+    max-width: none;
+  }
+
+  .portfolio-root .about-section__photo-slot {
+    display: none;
+  }
+
+  .portfolio-root .about-section__photo-frame:not(.about-section__photo-frame--flying) {
+    position: static;
+    transform: none;
+  }
+
   .portfolio-root .about-section .glass-text-card__body-wrap {
     flex-direction: row;
     align-items: stretch;
@@ -1940,6 +1981,23 @@
   .portfolio-root .about-section .glass-text-card__title {
     font-size: clamp(1.5rem, 6.4vw, 1.9rem);
     line-height: 1.1;
+    transition: padding-right 420ms cubic-bezier(0.33, 1, 0.32, 1);
+  }
+
+  .portfolio-root .about-section.about-section--photo-intro .glass-text-card__title {
+    padding-right: clamp(5.25rem, 25vw, 6.5rem);
+  }
+
+  .portfolio-root .about-section__photo-entrance {
+    margin-inline: auto;
+  }
+
+  .portfolio-root .about-section__photo-frame:not(.about-section__photo-frame--flying) {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 100%;
+    transform: translateX(-50%);
   }
 
   .portfolio-root .about-section .glass-text-card__title-rule {
@@ -2680,6 +2738,20 @@
   .portfolio-root .hero-section .glass-text-card__body,
   .portfolio-root .about-section .glass-text-card__body {
     scroll-behavior: auto;
+  }
+
+  .portfolio-root .about-section__photo-frame--flying {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .portfolio-root .about-section__photo-frame--hidden-in-slot {
+    visibility: visible;
+  }
+
+  .portfolio-root .about-section.about-section--photo-intro .glass-text-card__title {
+    padding-right: 0;
+    transition: none;
   }
 }
 
