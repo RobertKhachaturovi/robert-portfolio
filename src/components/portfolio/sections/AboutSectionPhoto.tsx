@@ -13,9 +13,8 @@ export function AboutSectionPhoto({ alt }: Props) {
           className="about-section__photo-img"
           src={ABOUT_SECTION_PHOTO_SRC}
           alt={alt}
-          width={400}
-          height={400}
-          sizes="(max-width: 640px) 168px, 176px"
+          fill
+          sizes="(max-width: 640px) 132px, 160px"
           priority={false}
         />
       </div>

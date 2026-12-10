@@ -111,7 +111,7 @@
 }
 
 .portfolio-root .p.p--about {
-  width: min(600px, calc(100vw - max(6vw, 24px) * 2));
+  width: min(680px, calc(100vw - max(6vw, 24px) * 2));
 }
 
 .portfolio-root .p.p--hero .hero-section.glass-text-card,
@@ -1843,56 +1843,109 @@
   overflow-wrap: anywhere;
 }
 
+.portfolio-root .about-section .glass-text-card__title-rule {
+  margin-bottom: 0.7rem;
+}
+
 .portfolio-root .about-section__layout {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.85rem;
   width: 100%;
   min-width: 0;
+  max-width: 100%;
 }
 
 .portfolio-root .about-section__copy {
-  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
   min-width: 0;
   width: 100%;
 }
 
+.portfolio-root .about-section__copy .glass-text-card__subheading {
+  margin: 0.65rem 0 0.1rem;
+  font-size: clamp(1rem, 1.65vw, 1.12rem);
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  line-height: 1.35;
+  opacity: 1;
+}
+
+.portfolio-root .about-section__copy .glass-text-card__subheading:first-child {
+  margin-top: 0;
+}
+
+.portfolio-root .about-section__copy .glass-text-card__text {
+  white-space: pre-line;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
+}
+
 .portfolio-root .about-section__photo-frame {
-  flex-shrink: 0;
-  width: min(52vw, 164px);
+  width: min(40vw, 132px);
   border-radius: calc(var(--portfolio-glass-radius) * 0.72);
   padding: var(--portfolio-glass-border);
   background: var(--portfolio-glass-gradient);
 }
 
 .portfolio-root .about-section__photo-inner {
+  position: relative;
   overflow: hidden;
-  border-radius: calc(var(--portfolio-glass-radius) * 0.72 - var(--portfolio-glass-border));
+  width: 100%;
   aspect-ratio: 1;
+  border-radius: calc(var(--portfolio-glass-radius) * 0.72 - var(--portfolio-glass-border));
   background: var(--portfolio-glass-inner);
   backdrop-filter: var(--portfolio-glass-inner-blur);
   -webkit-backdrop-filter: var(--portfolio-glass-inner-blur);
 }
 
 .portfolio-root .about-section__photo-img {
-  display: block;
-  width: 100%;
-  height: 100%;
   object-fit: cover;
   object-position: center 18%;
 }
 
 @media (min-width: 641px) {
   .portfolio-root .about-section__layout {
-    flex-direction: row;
-    align-items: center;
-    gap: 1.15rem;
+    grid-template-columns: minmax(0, 160px) minmax(0, 1fr);
+    align-items: start;
+    justify-items: stretch;
+    gap: 1.15rem 1.25rem;
   }
 
   .portfolio-root .about-section__photo-frame {
-    width: min(38%, 180px);
-    max-width: 180px;
+    width: 100%;
+    max-width: 160px;
+    justify-self: start;
+    margin-top: 0.15rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .portfolio-root .p.p--about {
+    max-height: min(58dvh,
+      calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 34dvh));
+  }
+
+  .portfolio-root .about-section .glass-text-card__title {
+    font-size: clamp(1.5rem, 6.4vw, 1.9rem);
+    line-height: 1.1;
+  }
+
+  .portfolio-root .about-section .glass-text-card__title-rule {
+    margin-bottom: 0.55rem;
+  }
+
+  .portfolio-root .about-section__layout {
+    gap: 0.75rem;
+  }
+
+  .portfolio-root .about-section__copy .glass-text-card__text {
+    font-size: clamp(0.86rem, 3.5vw, 0.96rem);
+    line-height: 1.58;
   }
 }
 
