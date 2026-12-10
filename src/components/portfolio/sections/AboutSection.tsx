@@ -23,31 +23,29 @@ export function AboutSection({ about }: Props) {
       heading={about.displayName || labels.aboutHeading}
       headingAs="h2"
       splitName={false}
+      bodyAside={
+        <AboutSectionPhoto alt={about.displayName || labels.aboutHeading} />
+      }
     >
-      <div className="about-section__layout">
-        <AboutSectionPhoto
-          alt={about.displayName || labels.aboutHeading}
-        />
-        <div className="about-section__copy">
-          {about.blocks.length > 0
-            ? about.blocks.map((block) => (
-                <Fragment key={block.id}>
-                  {block.heading ? (
-                    <h3 className="glass-text-card__text glass-text-card__subheading">
-                      {block.heading}
-                    </h3>
-                  ) : null}
-                  <p className="glass-text-card__text">
-                    {highlightTermsInText(block.content, block.highlightTerms)}
-                  </p>
-                </Fragment>
-              ))
-            : about.paragraphs.map((paragraph, index) => (
-                <p key={index} className="glass-text-card__text">
-                  {paragraph}
+      <div className="about-section__copy">
+        {about.blocks.length > 0
+          ? about.blocks.map((block) => (
+              <Fragment key={block.id}>
+                {block.heading ? (
+                  <h3 className="glass-text-card__text glass-text-card__subheading">
+                    {block.heading}
+                  </h3>
+                ) : null}
+                <p className="glass-text-card__text">
+                  {highlightTermsInText(block.content, block.highlightTerms)}
                 </p>
-              ))}
-        </div>
+              </Fragment>
+            ))
+          : about.paragraphs.map((paragraph, index) => (
+              <p key={index} className="glass-text-card__text">
+                {paragraph}
+              </p>
+            ))}
       </div>
     </GlassTextCard>
   );

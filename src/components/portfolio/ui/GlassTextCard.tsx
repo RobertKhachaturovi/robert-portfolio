@@ -14,6 +14,8 @@ type Props = {
   splitName?: boolean;
   footerHint?: string;
   footerScrollDirection?: "up" | "down";
+  /** Rendered beside the scrollable body (e.g. About portrait on desktop). */
+  bodyAside?: ReactNode;
   children?: ReactNode;
 };
 
@@ -34,6 +36,7 @@ export function GlassTextCard({
   splitName = false,
   footerHint,
   footerScrollDirection = "down",
+  bodyAside,
   children,
 }: Props) {
   const nameParts = splitName ? splitHeading(heading) : null;
@@ -69,21 +72,42 @@ export function GlassTextCard({
           <span className="glass-text-card__title-rule" aria-hidden="true" />
 
           {children ? (
-            <div className="glass-text-card__body">
-              {children}
-              {footerHint ? (
-                <p className="glass-text-card__scroll glass-text-card__scroll--in-body">
-                  <span className="glass-text-card__scroll-icon">
-                    {footerScrollDirection === "up" ? (
-                      <ScrollUpIcon />
-                    ) : (
-                      <ScrollDownIcon />
-                    )}
-                  </span>
-                  <span className="glass-text-card__scroll-text">{footerHint}</span>
-                </p>
-              ) : null}
-            </div>
+            bodyAside ? (
+              <div className="glass-text-card__body-wrap">
+                {bodyAside}
+                <div className="glass-text-card__body">
+                  {children}
+                  {footerHint ? (
+                    <p className="glass-text-card__scroll glass-text-card__scroll--in-body">
+                      <span className="glass-text-card__scroll-icon">
+                        {footerScrollDirection === "up" ? (
+                          <ScrollUpIcon />
+                        ) : (
+                          <ScrollDownIcon />
+                        )}
+                      </span>
+                      <span className="glass-text-card__scroll-text">{footerHint}</span>
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            ) : (
+              <div className="glass-text-card__body">
+                {children}
+                {footerHint ? (
+                  <p className="glass-text-card__scroll glass-text-card__scroll--in-body">
+                    <span className="glass-text-card__scroll-icon">
+                      {footerScrollDirection === "up" ? (
+                        <ScrollUpIcon />
+                      ) : (
+                        <ScrollDownIcon />
+                      )}
+                    </span>
+                    <span className="glass-text-card__scroll-text">{footerHint}</span>
+                  </p>
+                ) : null}
+              </div>
+            )
           ) : footerHint ? (
             <p className="glass-text-card__scroll">
               <span className="glass-text-card__scroll-icon">
